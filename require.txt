@@ -1,0 +1,336 @@
+# 🚀 SMART GARBAGE MANAGEMENT SYSTEM
+
+**Backend Setup & First Commit Guide**
+
+---
+
+## 1️⃣ CREATE PROJECT DIRECTORY
+
+```bash
+mkdir smart-garbage-management-system
+cd smart-garbage-management-system
+```
+
+---
+
+## 2️⃣ INITIALIZE NODE + TYPESCRIPT
+
+```bash
+npm init -y
+```
+
+Install core dependencies:
+
+```bash
+npm install express dotenv cors helmet express-rate-limit
+npm install sequelize sequelize-typescript pg pg-hstore
+npm install jsonwebtoken bcrypt
+npm install winston
+npm install class-validator class-transformer
+```
+
+Dev dependencies:
+
+```bash
+npm install -D typescript ts-node-dev
+npm install -D @types/node @types/express
+npm install -D @types/jsonwebtoken @types/bcrypt
+npm install -D eslint prettier husky lint-staged
+npm install -D @typescript-eslint/parser @typescript-eslint/eslint-plugin
+```
+
+---
+
+## 3️⃣ CONFIGURE TYPESCRIPT
+
+```bash
+npx tsc --init
+```
+
+Update **tsconfig.json**:
+
+```json
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "module": "commonjs",
+    "rootDir": "src",
+    "outDir": "dist",
+    "strict": true,
+    "esModuleInterop": true,
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true
+  }
+}
+```
+
+---
+
+## 4️⃣ SETUP ESLINT + PRETTIER
+
+### `.eslintrc.js`
+
+```js
+module.exports = {
+  parser: "@typescript-eslint/parser",
+  parserOptions: { project: "./tsconfig.json" },
+  plugins: ["@typescript-eslint"],
+  extends: [
+    "eslint:recommended",
+    "plugin:@typescript-eslint/recommended",
+    "prettier"
+  ],
+  env: { node: true, es2021: true }
+};
+```
+
+### `.prettierrc`
+
+```json
+{
+  "singleQuote": true,
+  "semi": true,
+  "trailingComma": "es5"
+}
+```
+
+---
+
+## 5️⃣ HUSKY + LINT-STAGED
+
+```bash
+npx husky install
+```
+
+```bash
+npm pkg set scripts.prepare="husky install"
+```
+
+```bash
+npx husky add .husky/pre-commit "npx lint-staged"
+```
+
+### `package.json` additions:
+
+```json
+"lint-staged": {
+  "*.{ts,js}": ["eslint --fix", "prettier --write"]
+}
+```
+
+---
+
+## 6️⃣ ENVIRONMENT CONFIGURATION
+
+Create `.env`:
+
+```env
+PORT=5000
+NODE_ENV=development
+
+DB_HOST=localhost
+DB_PORT=5432
+DB_NAME=smart_garbage_db
+DB_USER=postgres
+DB_PASSWORD=postgres
+
+JWT_SECRET=supersecret
+JWT_REFRESH_SECRET=superrefreshsecret
+```
+
+Create `.env.example` (important for GitHub):
+
+```env
+PORT=
+DB_HOST=
+DB_PORT=
+DB_NAME=
+DB_USER=
+DB_PASSWORD=
+JWT_SECRET=
+JWT_REFRESH_SECRET=
+```
+
+---
+
+## 7️⃣ PROJECT FOLDER STRUCTURE
+
+```bash
+mkdir -p src/{config,database,models,migrations,seeders,modules,routes,controllers,services,middlewares,utils}
+touch src/app.ts
+```
+
+Final structure:
+
+```
+src/
+ ├── config/
+ ├── database/
+ ├── models/
+ ├── migrations/
+ ├── seeders/
+ ├── modules/
+ ├── routes/
+ ├── controllers/
+ ├── services/
+ ├── middlewares/
+ ├── utils/
+ └── app.ts
+```
+
+---
+
+## 8️⃣ EXPRESS APP SETUP (`src/app.ts`)
+
+```ts
+import express from 'express';
+import dotenv from 'dotenv';
+import cors from 'cors';
+import helmet from 'helmet';
+import rateLimit from 'express-rate-limit';
+
+dotenv.config();
+
+const app = express();
+
+app.use(express.json());
+app.use(cors());
+app.use(helmet());
+
+app.use(
+  rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: 100,
+  })
+);
+
+app.get('/api/v1/health', (_, res) => {
+  res.json({ status: 'OK', message: 'Smart Garbage API running' });
+});
+
+export default app;
+```
+
+---
+
+## 9️⃣ SERVER ENTRY POINT
+
+Create `src/server.ts`:
+
+```ts
+import app from './app';
+
+const PORT = process.env.PORT || 5000;
+
+app.listen(PORT, () => {
+  console.log(`🚀 Server running on port ${PORT}`);
+});
+```
+
+Update `package.json` scripts:
+
+```json
+"scripts": {
+  "dev": "ts-node-dev --respawn src/server.ts",
+  "build": "tsc",
+  "start": "node dist/server.js",
+  "lint": "eslint ."
+}
+```
+
+---
+
+## 🔟 SEQUELIZE SETUP (BASE)
+
+Create `src/database/sequelize.ts`:
+
+```ts
+import { Sequelize } from 'sequelize-typescript';
+import dotenv from 'dotenv';
+
+dotenv.config();
+
+export const sequelize = new Sequelize({
+  dialect: 'postgres',
+  host: process.env.DB_HOST,
+  port: Number(process.env.DB_PORT),
+  database: process.env.DB_NAME,
+  username: process.env.DB_USER,
+  password: process.env.DB_PASSWORD,
+  models: [__dirname + '/../models'],
+  logging: false,
+});
+```
+
+---
+
+## 1️⃣1️⃣ GIT INITIALIZATION
+
+```bash
+git init
+```
+
+### `.gitignore`
+
+```gitignore
+node_modules
+dist
+.env
+```
+
+---
+
+## 1️⃣2️⃣ FIRST COMMIT
+
+```bash
+git add .
+git commit -m "chore: initial project setup with TypeScript, Express, Sequelize, and tooling"
+```
+
+---
+
+## 1️⃣3️⃣ CREATE GITHUB REPOSITORY
+
+On GitHub:
+
+* Repository name: **smart-garbage-management-system**
+* Public
+* **No README (already local)**
+
+Then:
+
+```bash
+git branch -M main
+git remote add origin https://github.com/<your-username>/smart-garbage-management-system.git
+git push -u origin main
+```
+
+---
+
+## ✅ RESULT
+
+You now have:
+
+✔ Clean backend architecture
+✔ TypeScript + Sequelize + PostgreSQL
+✔ Security middleware
+✔ Linting, formatting, hooks
+✔ Academic-grade structure
+✔ First professional commit pushed
+
+---
+
+### 🔜 NEXT STEPS (Recommended Order)
+
+1. Auth module (User, Role, JWT)
+2. Geo structure (City, Area, GeoPoint)
+3. Garbage location module
+4. Field operations
+5. Reports & analytics
+6. Swagger documentation
+
+If you want, I can **create the Auth module next (models + migrations + routes)** exactly in this structure.
+
+
+git add .
+git commit -m "chore: create base src structure with app.ts and server.ts"
