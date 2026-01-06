@@ -1,5 +1,6 @@
-import { Router, Response, Request } from 'express';
+import { Router } from 'express';
 import passport from './oauth';
+import { OAuthController } from './oauth';
 import { AuthController } from './auth.controller';
 import { authMiddleware, validateBody } from '../../middlewares';
 import { registerSchema, loginSchema, resetPasswordSchema } from './auth.validators';
@@ -11,24 +12,18 @@ router.post('/login', validateBody(loginSchema), AuthController.login);
 
 // Google OAuth
 router.get('/oauth/google', passport.authenticate('google', { scope: ['profile', 'email'] }));
-
 router.get(
-  '/oauth/google/callback',
+  '/google/callback',
   passport.authenticate('google', { session: false }),
-  (req: Request, res: Response) => {
-    res.json(req.user);
-  },
+  OAuthController.callback,
 );
 
 // Facebook OAuth
 router.get('/oauth/facebook', passport.authenticate('facebook', { scope: ['email'] }));
-
 router.get(
-  '/oauth/facebook/callback',
+  '/facebook/callback',
   passport.authenticate('facebook', { session: false }),
-  (req: Request, res: Response) => {
-    res.json(req.user);
-  },
+  OAuthController.callback,
 );
 
 router.post('/refresh-token', AuthController.refreshToken);

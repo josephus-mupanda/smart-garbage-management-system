@@ -3,7 +3,6 @@ import { env } from '../../../config';
 import { Strategy as GoogleStrategy } from 'passport-google-oauth20';
 import { Strategy as FacebookStrategy } from 'passport-facebook';
 import { User, Role, UserRole as UserRoleModel } from '../../../models';
-import { TokenService } from '../tokens/token.service';
 import { UserRole } from '../auth.types';
 
 passport.use(
@@ -31,8 +30,7 @@ passport.use(
         });
         const roleName = (userRole?.role.name as UserRole) || 'AGENT';
 
-        const tokens = TokenService.generateAuthTokens({ id: user.id, role: roleName });
-        done(null, { user: { id: user.id, role: roleName as any }, tokens });
+        done(null, { id: user.id, role: roleName });
       } catch (err) {
         done(err as any);
       }
@@ -66,8 +64,7 @@ passport.use(
         });
         const roleName = (userRole?.role.name as UserRole) || 'AGENT';
 
-        const tokens = TokenService.generateAuthTokens({ id: user.id, role: roleName });
-        done(null, { user: { id: user.id, role: roleName as any }, tokens });
+        done(null, { id: user.id, role: roleName });
       } catch (err) {
         done(err as any);
       }
