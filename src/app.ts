@@ -6,6 +6,7 @@ import rateLimit from 'express-rate-limit';
 import { errorHandler, AppError } from './middlewares';
 import { swaggerDocument } from './config';
 import routes from './routes';
+import passport from './modules/auth/oauth';
 
 const app = express();
 
@@ -19,6 +20,8 @@ app.use(
     max: 100,
   }),
 );
+
+app.use(passport.initialize());
 
 app.use('/api/v1', routes);
 
