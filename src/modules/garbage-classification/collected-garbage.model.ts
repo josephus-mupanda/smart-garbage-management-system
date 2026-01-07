@@ -1,7 +1,7 @@
 import { Table, Column, Model, DataType, ForeignKey, BelongsTo } from 'sequelize-typescript';
 import { GarbageCategory } from './garbage-category.model';
 import { GarbageLocation } from '../garbage-location/garbage-location.model';
-import { User } from '../../models/user.model';
+import { User } from '../auth/models/user.model';
 
 @Table({ tableName: 'collected_garbage' })
 export class CollectedGarbage extends Model {

@@ -4,7 +4,7 @@ import { env } from '../../../config';
 import { signJwt } from '../../../utils';
 import { AuthTokens, RefreshTokenPayload } from './token.types';
 import { JwtUserPayload } from '../auth.types';
-import { User, Role, UserRole, RefreshToken } from '../../../models';
+import { User, Role, UserRole, RefreshToken } from '../models';
 
 export class TokenService {
   static async generateAuthTokens(user: JwtUserPayload): Promise<AuthTokens> {

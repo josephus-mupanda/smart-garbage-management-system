@@ -7,7 +7,7 @@ import {
   BelongsTo,
   HasMany,
 } from 'sequelize-typescript';
-import { User } from '../../models/user.model';
+import { User } from '../auth/models/user.model';
 import { FieldOperationLocation } from './field-operation-location.model';
 
 export type OperationStatus = 'PLANNED' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED';

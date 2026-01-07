@@ -2,7 +2,7 @@ import passport from 'passport';
 import { env } from '../../../config';
 import { Strategy as GoogleStrategy } from 'passport-google-oauth20';
 import { Strategy as FacebookStrategy } from 'passport-facebook';
-import { User, Role, UserRole as UserRoleModel } from '../../../models';
+import { User, Role, UserRole as UserRoleModel } from '../models';
 import { UserRole } from '../auth.types';
 
 passport.use(

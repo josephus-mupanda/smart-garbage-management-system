@@ -1,5 +1,5 @@
 import bcrypt from 'bcrypt';
-import { User, Role, UserRole as UserRoleModel } from '../../models';
+import { User, Role, UserRole as UserRoleModel } from './models';
 import { TokenService } from './tokens/token.service';
 import { RegisterDTO, LoginDTO, ResetPasswordDTO, UserRole } from './auth.types';
 

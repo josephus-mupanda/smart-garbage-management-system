@@ -8,7 +8,7 @@ import {
   HasMany,
 } from 'sequelize-typescript';
 import { Area } from '../geography/area/area.model';
-import { User } from '../../models/user.model';
+import { User } from '../auth/models/user.model';
 import { GarbageStatusHistory } from './garbage-status-history.model';
 
 export type GarbageStatus = 'REPORTED' | 'INSPECTED' | 'COLLECTED';

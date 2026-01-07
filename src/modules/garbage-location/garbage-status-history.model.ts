@@ -1,6 +1,6 @@
 import { Table, Column, Model, DataType, ForeignKey } from 'sequelize-typescript';
 import { GarbageLocation } from './garbage-location.model';
-import { User } from '../../models/user.model';
+import { User } from '../auth/models/user.model';
 
 @Table({ tableName: 'garbage_status_history' })
 export class GarbageStatusHistory extends Model {
