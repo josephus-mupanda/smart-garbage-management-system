@@ -1,40 +1,138 @@
 {
   "openapi": "3.0.3",
   "info": {
-    "title": "Smart Garbage System API",
-    "version": "1.0.0",
-    "description": "Backend API documentation for the Smart Garbage System project"
+    "title": "Garbage Collection & Field Operations API",
+    "description": "Backend API for garbage collection management, field operations, optimization, and reporting.",
+    "version": "1.0.0"
   },
   "servers": [
     {
-      "url": "http://localhost:3000/api/v1",
-      "description": "Local server"
+      "url": "/api/v1",
+      "description": "API v1"
     }
   ],
+  "tags": [
+    { "name": "Auth" },
+    { "name": "Field Operations" },
+    { "name": "Garbage Locations" },
+    { "name": "Garbage Classification" },
+    { "name": "Locations" },
+    { "name": "Optimization" },
+    { "name": "Reporting" }
+  ],
+  "components": {
+    "securitySchemes": {
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    },
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "properties": {
+          "message": { "type": "string" }
+        }
+      }
+    }
+  },
+  "security": [{ "BearerAuth": [] }],
   "paths": {
-    "/users": {
-      "get": {
-        "summary": "Get all users",
-        "tags": ["Users"],
-        "responses": {
-          "200": {
-            "description": "List of users",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": { "type": "object" }
-                }
-              }
+    "/auth/register": {
+      "post": {
+        "tags": ["Auth"],
+        "summary": "Register a new user",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "type": "object" }
             }
           }
+        },
+        "responses": {
+          "201": { "description": "User registered" },
+          "400": { "description": "Validation error" }
         }
       }
     },
-    "/users/{id}": {
+    "/auth/login": {
+      "post": {
+        "tags": ["Auth"],
+        "summary": "Login user",
+        "responses": {
+          "200": { "description": "Login successful" },
+          "401": { "description": "Invalid credentials" }
+        }
+      }
+    },
+    "/auth/refresh-token": {
+      "post": {
+        "tags": ["Auth"],
+        "summary": "Refresh access token",
+        "responses": {
+          "200": { "description": "Token refreshed" }
+        }
+      }
+    },
+    "/auth/verify-email": {
+      "post": {
+        "tags": ["Auth"],
+        "summary": "Verify email",
+        "responses": {
+          "200": { "description": "Email verified" }
+        }
+      }
+    },
+    "/auth/forgot-password": {
+      "post": {
+        "tags": ["Auth"],
+        "summary": "Request password reset",
+        "responses": {
+          "200": { "description": "Reset email sent" }
+        }
+      }
+    },
+    "/auth/reset-password": {
+      "post": {
+        "tags": ["Auth"],
+        "summary": "Reset password",
+        "responses": {
+          "200": { "description": "Password reset successful" }
+        }
+      }
+    },
+    "/auth/logout": {
+      "post": {
+        "tags": ["Auth"],
+        "summary": "Logout user",
+        "responses": {
+          "200": { "description": "Logged out" }
+        }
+      }
+    },
+
+    "/field-operations": {
+      "post": {
+        "tags": ["Field Operations"],
+        "summary": "Create field operation (ADMIN)",
+        "responses": {
+          "201": { "description": "Operation created" }
+        }
+      },
       "get": {
-        "summary": "Get user by ID",
-        "tags": ["Users"],
+        "tags": ["Field Operations"],
+        "summary": "Get all field operations",
+        "responses": {
+          "200": { "description": "List of operations" }
+        }
+      }
+    },
+    "/field-operations/{id}": {
+      "get": {
+        "tags": ["Field Operations"],
+        "summary": "Get field operation by ID",
         "parameters": [
           {
             "name": "id",
@@ -44,30 +142,152 @@
           }
         ],
         "responses": {
-          "200": { "description": "User object" },
-          "404": { "description": "User not found" }
+          "200": { "description": "Operation details" },
+          "404": { "description": "Not found" }
+        }
+      }
+    },
+    "/field-operations/{id}/status": {
+      "patch": {
+        "tags": ["Field Operations"],
+        "summary": "Update operation status (ADMIN)",
+        "responses": {
+          "200": { "description": "Status updated" }
+        }
+      }
+    },
+
+    "/garbage": {
+      "post": {
+        "tags": ["Garbage Locations"],
+        "summary": "Create garbage location",
+        "responses": {
+          "201": { "description": "Garbage location created" }
+        }
+      },
+      "get": {
+        "tags": ["Garbage Locations"],
+        "summary": "Get all garbage locations",
+        "responses": {
+          "200": { "description": "List of garbage locations" }
+        }
+      }
+    },
+    "/garbage/{id}/status": {
+      "patch": {
+        "tags": ["Garbage Locations"],
+        "summary": "Update garbage status",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": { "description": "Status updated" }
+        }
+      }
+    },
+
+    "/garbage-classification/categories": {
+      "post": {
+        "tags": ["Garbage Classification"],
+        "summary": "Create garbage category (ADMIN)",
+        "responses": {
+          "201": { "description": "Category created" }
+        }
+      }
+    },
+    "/garbage-classification/collect": {
+      "post": {
+        "tags": ["Garbage Classification"],
+        "summary": "Classify collected garbage (AGENT)",
+        "responses": {
+          "201": { "description": "Garbage classified" }
+        }
+      }
+    },
+    "/garbage-classification": {
+      "get": {
+        "tags": ["Garbage Classification"],
+        "summary": "Get all classified garbage",
+        "responses": {
+          "200": { "description": "Classification list" }
+        }
+      }
+    },
+
+    "/locations/cities": {
+      "post": {
+        "tags": ["Locations"],
+        "summary": "Create city (ADMIN)",
+        "responses": {
+          "201": { "description": "City created" }
+        }
+      },
+      "get": {
+        "tags": ["Locations"],
+        "summary": "Get all cities",
+        "responses": {
+          "200": { "description": "Cities list" }
+        }
+      }
+    },
+    "/locations/areas": {
+      "post": {
+        "tags": ["Locations"],
+        "summary": "Create area (ADMIN)",
+        "responses": {
+          "201": { "description": "Area created" }
+        }
+      },
+      "get": {
+        "tags": ["Locations"],
+        "summary": "Get all areas",
+        "responses": {
+          "200": { "description": "Areas list" }
+        }
+      }
+    },
+
+    "/optimization/group-by-area": {
+      "get": {
+        "tags": ["Optimization"],
+        "summary": "Group garbage locations by area",
+        "responses": {
+          "200": { "description": "Grouped result" }
+        }
+      }
+    },
+    "/optimization/optimized-batches": {
+      "get": {
+        "tags": ["Optimization"],
+        "summary": "Generate optimized field operation batches",
+        "responses": {
+          "200": { "description": "Optimized batches" }
+        }
+      }
+    },
+
+    "/reports/areas": {
+      "get": {
+        "tags": ["Reporting"],
+        "summary": "Area-based garbage reports",
+        "responses": {
+          "200": { "description": "Area reports" }
+        }
+      }
+    },
+    "/reports/summary": {
+      "get": {
+        "tags": ["Reporting"],
+        "summary": "Operational summary report",
+        "responses": {
+          "200": { "description": "Summary data" }
         }
       }
     }
-  },
-  "components": {
-    "securitySchemes": {
-      "bearerAuth": {
-        "type": "http",
-        "scheme": "bearer",
-        "bearerFormat": "JWT"
-      }
-    }
-  },
-  "security": [
-    {
-      "bearerAuth": []
-    }
-  ],
-  "tags": [
-    {
-      "name": "Users",
-      "description": "User management"
-    }
-  ]
+  }
 }
