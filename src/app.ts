@@ -5,8 +5,13 @@ import swaggerUi from 'swagger-ui-express';
 import rateLimit from 'express-rate-limit';
 import { errorHandler, AppError } from './middlewares';
 import { swaggerDocument } from './config';
+import { EmailService } from './modules/auth/email/email.service';
+
 import routes from './routes';
 import passport from './modules/auth/oauth';
+
+// Initialize email service
+EmailService.initialize();
 
 const app = express();
 

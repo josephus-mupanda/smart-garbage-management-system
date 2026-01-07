@@ -12,11 +12,15 @@ export class OAuthController {
     const user = req.user as { id: string; role: UserRole };
 
     // Generate tokens here (after authentication)
-    const tokens = TokenService.generateAuthTokens({ id: user.id, role: user.role });
+    const tokens = await TokenService.generateAuthTokens({
+      id: user.id,
+      role: user.role,
+    });
 
     res.json({
-      user,
-      ...tokens, // accessToken, refreshToken
+      id: user.id,
+      role: user.role,
+      ...tokens,
     });
   }
 }

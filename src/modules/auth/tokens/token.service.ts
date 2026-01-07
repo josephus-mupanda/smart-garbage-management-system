@@ -1,10 +1,18 @@
 import jwt from 'jsonwebtoken';
 import bcrypt from 'bcrypt';
-import { env } from '../../../config';
+import { EmailService } from '../email/email.service';
+import { env, logger } from '../../../config';
 import { signJwt } from '../../../utils';
 import { AuthTokens, RefreshTokenPayload } from './token.types';
 import { JwtUserPayload } from '../auth.types';
-import { User, Role, UserRole, RefreshToken } from '../models';
+import {
+  User,
+  Role,
+  UserRole,
+  RefreshToken,
+  EmailVerificationToken,
+  PasswordResetToken,
+} from '../models';
 
 export class TokenService {
   static async generateAuthTokens(user: JwtUserPayload): Promise<AuthTokens> {
@@ -34,10 +42,7 @@ export class TokenService {
       throw new Error('Refresh token invalid or expired');
     }
 
-    const payload = jwt.verify(
-      token,
-      process.env.JWT_REFRESH_SECRET as string,
-    ) as RefreshTokenPayload;
+    const payload = jwt.verify(token, env.jwt.refreshSecret) as RefreshTokenPayload;
 
     await storedToken.update({ revoked: true });
 
@@ -73,25 +78,81 @@ export class TokenService {
   }
 
   static async createEmailVerificationToken(userId: string): Promise<string> {
-    return signJwt({ id: userId }, env.jwt.emailSecret, env.jwt.emailExpiresIn);
+    const token = signJwt({ id: userId }, env.jwt.emailSecret, env.jwt.emailExpiresIn);
+
+    // Store token in database for tracking
+    await EmailVerificationToken.create({
+      token,
+      userId,
+      expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000), // 24 hours
+      verified: false,
+    });
+
+    // Send email ASYNC - won't block the response
+    const user = await User.findByPk(userId);
+    if (user) {
+      EmailService.sendVerificationEmail(user.email, token).catch((error) => {
+        logger.error('Failed to queue verification email:', error);
+      });
+    }
+
+    return token;
   }
   static async verifyEmailToken(token: string): Promise<void> {
-    const payload = jwt.verify(token, process.env.JWT_EMAIL_SECRET as string) as { id: string };
+    const payload = jwt.verify(token, env.jwt.emailSecret) as { id: string };
+
+    // Check if token exists in database and is not expired
+    const emailToken = await EmailVerificationToken.findOne({
+      where: { token, verified: false },
+    });
+
+    if (!emailToken || emailToken.expiresAt < new Date()) {
+      throw new Error('Invalid or expired verification token');
+    }
 
     const user = await User.findByPk(payload.id);
     if (!user) {
       throw new Error('User not found');
     }
 
+    // Mark token as verified and update user
+    await emailToken.update({ verified: true });
     await user.update({ isEmailVerified: true });
   }
 
   static async createPasswordResetToken(userId: string): Promise<string> {
-    return signJwt({ id: userId }, env.jwt.resetSecret, env.jwt.resetExpiresIn);
+    const token = signJwt({ id: userId }, env.jwt.resetSecret, env.jwt.resetExpiresIn);
+
+    // Store token in database for tracking
+    await PasswordResetToken.create({
+      token,
+      userId,
+      expiresAt: new Date(Date.now() + 60 * 60 * 1000), // 1 hour
+      used: false,
+    });
+
+    // Send email ASYNC - won't block the response
+    const user = await User.findByPk(userId);
+    if (user) {
+      EmailService.sendPasswordResetEmail(user.email, token).catch((error) => {
+        logger.error('Failed to queue password reset email:', error);
+      });
+    }
+
+    return token;
   }
 
   static async resetPassword(token: string, newPassword: string): Promise<void> {
-    const payload = jwt.verify(token, process.env.JWT_RESET_SECRET as string) as { id: string };
+    const payload = jwt.verify(token, env.jwt.resetSecret) as { id: string };
+
+    // Check if token exists in database and is not used/expired
+    const resetToken = await PasswordResetToken.findOne({
+      where: { token, used: false },
+    });
+
+    if (!resetToken || resetToken.expiresAt < new Date()) {
+      throw new Error('Invalid or expired reset token');
+    }
 
     const user = await User.findByPk(payload.id);
     if (!user) {
@@ -99,6 +160,12 @@ export class TokenService {
     }
 
     const hashedPassword = await bcrypt.hash(newPassword, 12);
+
+    // Update user and mark token as used
     await user.update({ password: hashedPassword });
+    await resetToken.update({ used: true });
+
+    // Optional: Revoke all user's refresh tokens for security
+    await RefreshToken.update({ revoked: true }, { where: { userId: user.id } });
   }
 }

@@ -3,6 +3,11 @@
 module.exports = {
   async up(queryInterface, DataTypes) {
     await queryInterface.createTable('user_roles', {
+      id: {
+        type: DataTypes.UUID,
+        primaryKey: true,
+        defaultValue: DataTypes.UUIDV4,
+      },
       userId: {
         type: DataTypes.UUID,
         references: { model: 'users', key: 'id' },

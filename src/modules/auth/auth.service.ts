@@ -32,10 +32,19 @@ export class AuthService {
 
     const role = await this.getUserRole(user.id);
 
-    const tokens = TokenService.generateAuthTokens({
+    console.log('=== DEBUG Token Generation ===');
+    console.log('User ID:', user.id);
+    console.log('User Role:', role);
+
+    const tokens = await TokenService.generateAuthTokens({
       id: user.id,
       role,
     });
+
+    console.log('Tokens generated:', tokens);
+    console.log('Access Token:', tokens.accessToken ? 'Present' : 'Missing');
+    console.log('Refresh Token:', tokens.refreshToken ? 'Present' : 'Missing');
+    console.log('=== END DEBUG ===');
 
     return {
       id: user.id,
@@ -85,15 +94,88 @@ export class AuthService {
   }
 
   private static async getUserRole(userId: string): Promise<UserRole> {
-    const userRole = await UserRoleModel.findOne({
-      where: { userId },
-      include: [Role],
-    });
+    console.log('=== DEBUG getUserRole START ===');
+    console.log('Searching for userId:', userId);
 
-    if (!userRole || !userRole.role) {
-      throw new Error('User role not assigned');
+    try {
+      const userRole = await UserRoleModel.findOne({
+        where: { userId },
+        include: [
+          {
+            model: Role,
+            as: 'role',
+          },
+        ],
+      });
+
+      console.log('userRole found:', !!userRole);
+
+      if (!userRole) {
+        console.log('No UserRole found for this user');
+        throw new Error('User role not assigned');
+      }
+
+      // Log everything about the userRole instance
+      console.log('userRole instance:', userRole);
+      console.log('userRole.toJSON():', userRole.toJSON());
+      console.log('userRole.get():', userRole.get());
+
+      // Try different ways to access the role
+      console.log('userRole.role:', (userRole as any).role);
+      console.log('userRole.Role:', (userRole as any).Role);
+      console.log('userRole.get("role"):', userRole.get('role'));
+      console.log('userRole.get("Role"):', userRole.get('Role'));
+
+      // Check if role is accessible via the getDataValue method
+      console.log('userRole.getDataValue("role"):', (userRole as any).getDataValue?.('role'));
+
+      // Check the raw data structure
+      const rawData = (userRole as any).dataValues;
+      console.log('raw dataValues:', rawData);
+      if (rawData) {
+        console.log('Keys in dataValues:', Object.keys(rawData));
+        console.log('Has role property:', 'role' in rawData);
+        console.log('Has Role property:', 'Role' in rawData);
+      }
+
+      console.log('=== DEBUG getUserRole END ===');
+
+      // Try multiple access patterns
+      const roleInstance =
+        (userRole as any).role ||
+        (userRole as any).Role ||
+        userRole.get('role') ||
+        userRole.get('Role');
+
+      if (!roleInstance) {
+        console.error('Role instance not found in any expected location');
+        throw new Error('User role not assigned - role instance missing');
+      }
+
+      console.log('Role instance found:', roleInstance);
+      console.log('Role name:', roleInstance.name);
+
+      return roleInstance.name;
+    } catch (error) {
+      console.error('Error in getUserRole:', error);
+      throw error;
     }
-
-    return userRole.role.name;
   }
+  // private static async getUserRole(userId: string): Promise<UserRole> {
+  //   const userRole = await UserRoleModel.findOne({
+  //     where: { userId },
+  //     include: [
+  //       {
+  //         model: Role,
+  //         as: 'role',
+  //       },
+  //     ],
+  //   });
+
+  //   if (!userRole || !userRole.role) {
+  //     throw new Error('User role not assigned');
+  //   }
+
+  //   return userRole.role.name;
+  // }
 }

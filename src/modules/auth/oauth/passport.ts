@@ -5,12 +5,14 @@ import { Strategy as FacebookStrategy } from 'passport-facebook';
 import { User, Role, UserRole as UserRoleModel } from '../models';
 import { UserRole } from '../auth.types';
 
+const baseUrl = env.node === 'production' ? 'https://yourdomain.com' : 'http://localhost:5000';
+
 passport.use(
   new GoogleStrategy(
     {
       clientID: env.oauth.google.clientId!,
       clientSecret: env.oauth.google.clientSecret!,
-      callbackURL: '/auth/google/callback',
+      callbackURL: `${baseUrl}/api/v1/auth/google/callback`,
     },
     async (_accessToken, _refreshToken, profile, done) => {
       try {
@@ -43,7 +45,7 @@ passport.use(
     {
       clientID: env.oauth.facebook.appId!,
       clientSecret: env.oauth.facebook.appSecret!,
-      callbackURL: '/auth/facebook/callback',
+      callbackURL: `${baseUrl}/api/v1/auth/facebook/callback`,
       profileFields: ['id', 'emails', 'name'],
     },
     async (_accessToken, _refreshToken, profile, done) => {
