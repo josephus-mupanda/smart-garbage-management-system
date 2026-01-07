@@ -47,12 +47,20 @@
           "required": true,
           "content": {
             "application/json": {
-              "schema": { "type": "object" }
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "email": { "type": "string", "example": "agent1@example.com" },
+                  "password": { "type": "string", "example": "StrongPassword123" },
+                  "role": { "type": "string", "enum": ["ADMIN", "AGENT"], "example": "AGENT" }
+                },
+                "required": ["email", "password", "role"]
+              }
             }
           }
         },
         "responses": {
-          "201": { "description": "User registered" },
+          "201": { "description": "User registered. Verify your email." },
           "400": { "description": "Validation error" }
         }
       }
@@ -61,6 +69,21 @@
       "post": {
         "tags": ["Auth"],
         "summary": "Login user",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "email": { "type": "string", "example": "agent1@example.com" },
+                  "password": { "type": "string", "example": "StrongPassword123" }
+                },
+                "required": ["email", "password"]
+              }
+            }
+          }
+        },
         "responses": {
           "200": { "description": "Login successful" },
           "401": { "description": "Invalid credentials" }
@@ -71,6 +94,20 @@
       "post": {
         "tags": ["Auth"],
         "summary": "Refresh access token",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "refreshToken": { "type": "string", "example": "your-refresh-token" }
+                },
+                "required": ["refreshToken"]
+              }
+            }
+          }
+        },
         "responses": {
           "200": { "description": "Token refreshed" }
         }
@@ -80,8 +117,22 @@
       "post": {
         "tags": ["Auth"],
         "summary": "Verify email",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "token": { "type": "string", "example": "email-verification-token" }
+                },
+                "required": ["token"]
+              }
+            }
+          }
+        },
         "responses": {
-          "200": { "description": "Email verified" }
+          "200": { "description": "Email verified successfully" }
         }
       }
     },
@@ -89,8 +140,22 @@
       "post": {
         "tags": ["Auth"],
         "summary": "Request password reset",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "email": { "type": "string", "example": "agent1@example.com" }
+                },
+                "required": ["email"]
+              }
+            }
+          }
+        },
         "responses": {
-          "200": { "description": "Reset email sent" }
+          "200": { "description": "Password reset email sent" }
         }
       }
     },
@@ -98,6 +163,21 @@
       "post": {
         "tags": ["Auth"],
         "summary": "Reset password",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "token": { "type": "string", "example": "password-reset-token" },
+                  "newPassword": { "type": "string", "example": "NewStrongPassword123" }
+                },
+                "required": ["token", "newPassword"]
+              }
+            }
+          }
+        },
         "responses": {
           "200": { "description": "Password reset successful" }
         }
@@ -107,8 +187,96 @@
       "post": {
         "tags": ["Auth"],
         "summary": "Logout user",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "refreshToken": { "type": "string", "example": "your-refresh-token" }
+                },
+                "required": ["refreshToken"]
+              }
+            }
+          }
+        },
         "responses": {
-          "200": { "description": "Logged out" }
+          "204": { "description": "Logged out successfully" },
+          "401": { "description": "Unauthorized" }
+        }
+      }
+    },
+
+    "/auth/oauth/google": {
+      "get": {
+        "tags": ["Auth"],
+        "summary": "Login with Google",
+        "responses": { "302": { "description": "Redirect to Google login" } }
+      }
+    },
+    "/auth/google/callback": {
+      "get": {
+        "tags": ["Auth"],
+        "summary": "Google OAuth callback",
+        "responses": {
+          "200": {
+            "description": "Returns user info and tokens",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "user": {
+                      "type": "object",
+                      "properties": {
+                        "id": { "type": "string" },
+                        "role": { "type": "string", "enum": ["ADMIN", "AGENT"] }
+                      }
+                    },
+                    "accessToken": { "type": "string" },
+                    "refreshToken": { "type": "string" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/oauth/facebook": {
+      "get": {
+        "tags": ["Auth"],
+        "summary": "Login with Facebook",
+        "responses": { "302": { "description": "Redirect to Facebook login" } }
+      }
+    },
+    "/auth/facebook/callback": {
+      "get": {
+        "tags": ["Auth"],
+        "summary": "Facebook OAuth callback",
+        "responses": {
+          "200": {
+            "description": "Returns user info and tokens",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "user": {
+                      "type": "object",
+                      "properties": {
+                        "id": { "type": "string" },
+                        "role": { "type": "string", "enum": ["ADMIN", "AGENT"] }
+                      }
+                    },
+                    "accessToken": { "type": "string" },
+                    "refreshToken": { "type": "string" }
+                  }
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -117,16 +285,32 @@
       "post": {
         "tags": ["Field Operations"],
         "summary": "Create field operation (ADMIN)",
-        "responses": {
-          "201": { "description": "Operation created" }
-        }
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": { "type": "string", "example": "Street Cleaning" },
+                  "description": { "type": "string", "example": "Clean streets in downtown" },
+                  "scheduledAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "example": "2026-01-10T09:00:00Z"
+                  }
+                },
+                "required": ["name", "description", "scheduledAt"]
+              }
+            }
+          }
+        },
+        "responses": { "201": { "description": "Operation created" } }
       },
       "get": {
         "tags": ["Field Operations"],
         "summary": "Get all field operations",
-        "responses": {
-          "200": { "description": "List of operations" }
-        }
+        "responses": { "200": { "description": "List of operations" } }
       }
     },
     "/field-operations/{id}": {
@@ -134,12 +318,7 @@
         "tags": ["Field Operations"],
         "summary": "Get field operation by ID",
         "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": { "type": "string" }
-          }
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
         ],
         "responses": {
           "200": { "description": "Operation details" },
@@ -151,9 +330,18 @@
       "patch": {
         "tags": ["Field Operations"],
         "summary": "Update operation status (ADMIN)",
-        "responses": {
-          "200": { "description": "Status updated" }
-        }
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": { "status": { "type": "string", "example": "COMPLETED" } }
+              }
+            }
+          }
+        },
+        "responses": { "200": { "description": "Status updated" } }
       }
     },
 
@@ -161,16 +349,27 @@
       "post": {
         "tags": ["Garbage Locations"],
         "summary": "Create garbage location",
-        "responses": {
-          "201": { "description": "Garbage location created" }
-        }
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "locationName": { "type": "string", "example": "Downtown Bin 1" },
+                  "areaId": { "type": "string", "example": "area-uuid" }
+                },
+                "required": ["locationName", "areaId"]
+              }
+            }
+          }
+        },
+        "responses": { "201": { "description": "Garbage location created" } }
       },
       "get": {
         "tags": ["Garbage Locations"],
         "summary": "Get all garbage locations",
-        "responses": {
-          "200": { "description": "List of garbage locations" }
-        }
+        "responses": { "200": { "description": "List of garbage locations" } }
       }
     },
     "/garbage/{id}/status": {
@@ -178,16 +377,20 @@
         "tags": ["Garbage Locations"],
         "summary": "Update garbage status",
         "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": { "type": "string" }
-          }
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
         ],
-        "responses": {
-          "200": { "description": "Status updated" }
-        }
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": { "status": { "type": "string", "example": "COLLECTED" } }
+              }
+            }
+          }
+        },
+        "responses": { "200": { "description": "Status updated" } }
       }
     },
 
@@ -195,27 +398,52 @@
       "post": {
         "tags": ["Garbage Classification"],
         "summary": "Create garbage category (ADMIN)",
-        "responses": {
-          "201": { "description": "Category created" }
-        }
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": { "type": "string", "example": "Plastic" },
+                  "description": { "type": "string", "example": "Plastic waste category" }
+                },
+                "required": ["name"]
+              }
+            }
+          }
+        },
+        "responses": { "201": { "description": "Category created" } }
       }
     },
     "/garbage-classification/collect": {
       "post": {
         "tags": ["Garbage Classification"],
         "summary": "Classify collected garbage (AGENT)",
-        "responses": {
-          "201": { "description": "Garbage classified" }
-        }
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "garbageId": { "type": "string", "example": "garbage-uuid" },
+                  "categoryId": { "type": "string", "example": "category-uuid" },
+                  "weight": { "type": "number", "example": 12.5 }
+                },
+                "required": ["garbageId", "categoryId", "weight"]
+              }
+            }
+          }
+        },
+        "responses": { "201": { "description": "Garbage classified" } }
       }
     },
     "/garbage-classification": {
       "get": {
         "tags": ["Garbage Classification"],
         "summary": "Get all classified garbage",
-        "responses": {
-          "200": { "description": "Classification list" }
-        }
+        "responses": { "200": { "description": "Classification list" } }
       }
     },
 
@@ -223,32 +451,51 @@
       "post": {
         "tags": ["Locations"],
         "summary": "Create city (ADMIN)",
-        "responses": {
-          "201": { "description": "City created" }
-        }
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": { "name": { "type": "string", "example": "Kigali" } },
+                "required": ["name"]
+              }
+            }
+          }
+        },
+        "responses": { "201": { "description": "City created" } }
       },
       "get": {
         "tags": ["Locations"],
         "summary": "Get all cities",
-        "responses": {
-          "200": { "description": "Cities list" }
-        }
+        "responses": { "200": { "description": "Cities list" } }
       }
     },
     "/locations/areas": {
       "post": {
         "tags": ["Locations"],
         "summary": "Create area (ADMIN)",
-        "responses": {
-          "201": { "description": "Area created" }
-        }
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": { "type": "string", "example": "Downtown" },
+                  "cityId": { "type": "string", "example": "city-uuid" }
+                },
+                "required": ["name", "cityId"]
+              }
+            }
+          }
+        },
+        "responses": { "201": { "description": "Area created" } }
       },
       "get": {
         "tags": ["Locations"],
         "summary": "Get all areas",
-        "responses": {
-          "200": { "description": "Areas list" }
-        }
+        "responses": { "200": { "description": "Areas list" } }
       }
     },
 
@@ -256,18 +503,14 @@
       "get": {
         "tags": ["Optimization"],
         "summary": "Group garbage locations by area",
-        "responses": {
-          "200": { "description": "Grouped result" }
-        }
+        "responses": { "200": { "description": "Grouped result" } }
       }
     },
     "/optimization/optimized-batches": {
       "get": {
         "tags": ["Optimization"],
         "summary": "Generate optimized field operation batches",
-        "responses": {
-          "200": { "description": "Optimized batches" }
-        }
+        "responses": { "200": { "description": "Optimized batches" } }
       }
     },
 
@@ -275,18 +518,14 @@
       "get": {
         "tags": ["Reporting"],
         "summary": "Area-based garbage reports",
-        "responses": {
-          "200": { "description": "Area reports" }
-        }
+        "responses": { "200": { "description": "Area reports" } }
       }
     },
     "/reports/summary": {
       "get": {
         "tags": ["Reporting"],
         "summary": "Operational summary report",
-        "responses": {
-          "200": { "description": "Summary data" }
-        }
+        "responses": { "200": { "description": "Summary data" } }
       }
     }
   }

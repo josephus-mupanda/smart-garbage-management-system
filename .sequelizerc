@@ -1,7 +1,7 @@
 const path = require('path');
 
 module.exports = {
-  config: path.resolve('src/config/database.config.ts'),
+  config: path.resolve('src/config/database.config.js'),
   seedersPath: path.resolve('src/seeders'),
   migrationsPath: path.resolve('src/migrations'),
 };

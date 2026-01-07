@@ -1,6 +1,15 @@
-// require('dotenv').config();
+// import { SequelizeOptions } from 'sequelize-typescript';
+// import dotenv from 'dotenv';
 
-// module.exports = {
+// dotenv.config();
+
+// interface DatabaseConfig {
+//   development: SequelizeOptions;
+//   test: SequelizeOptions;
+//   production: SequelizeOptions;
+// }
+
+// const config: DatabaseConfig = {
 //   development: {
 //     username: process.env.DB_USER,
 //     password: process.env.DB_PASSWORD,
@@ -28,18 +37,10 @@
 //   },
 // };
 
-import { SequelizeOptions } from 'sequelize-typescript';
-import dotenv from 'dotenv';
+// export default config;
+require('dotenv').config();
 
-dotenv.config();
-
-interface DatabaseConfig {
-  development: SequelizeOptions;
-  test: SequelizeOptions;
-  production: SequelizeOptions;
-}
-
-const config: DatabaseConfig = {
+module.exports = {
   development: {
     username: process.env.DB_USER,
     password: process.env.DB_PASSWORD,
@@ -47,6 +48,7 @@ const config: DatabaseConfig = {
     host: process.env.DB_HOST,
     port: Number(process.env.DB_PORT) || 5432,
     dialect: 'postgres',
+    logging: console.log, // optional: logs SQL queries
   },
   test: {
     username: process.env.DB_USER,
@@ -66,5 +68,3 @@ const config: DatabaseConfig = {
     logging: false,
   },
 };
-
-export default config;

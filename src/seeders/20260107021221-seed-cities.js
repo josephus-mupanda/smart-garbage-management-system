@@ -1,22 +1,31 @@
-import { v4 as uuid } from 'uuid';
+/* eslint-disable @typescript-eslint/no-var-requires */
+'use strict';
 
-export async function up(queryInterface) {
-  await queryInterface.bulkInsert('cities', [
-    {
-      id: uuid(),
-      name: 'Kigali',
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    },
-    {
-      id: uuid(),
-      name: 'Huye',
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    },
-  ]);
-}
+const { v4: uuid } = require('uuid');
 
-export async function down(queryInterface) {
-  await queryInterface.bulkDelete('cities', {});
-}
+module.exports = {
+  async up(queryInterface) {
+    await queryInterface.bulkInsert(
+      'cities',
+      [
+        {
+          id: uuid(),
+          name: 'Kigali',
+          createdAt: new Date(),
+          updatedAt: new Date(),
+        },
+        {
+          id: uuid(),
+          name: 'Huye',
+          createdAt: new Date(),
+          updatedAt: new Date(),
+        },
+      ],
+      { ignoreDuplicates: true },
+    );
+  },
+
+  async down(queryInterface) {
+    await queryInterface.bulkDelete('cities', {});
+  },
+};
