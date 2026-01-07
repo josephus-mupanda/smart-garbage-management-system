@@ -1,6 +1,7 @@
 import { Sequelize } from 'sequelize-typescript';
 import { env } from '../config/env';
 import { logger } from '../config/logger';
+import { models } from './models';
 
 export const sequelize = new Sequelize({
   dialect: 'postgres',
@@ -16,7 +17,7 @@ export const sequelize = new Sequelize({
     acquire: 30000,
     idle: 10000,
   },
-  models: [],
+  models: models,
 });
 
 /**
