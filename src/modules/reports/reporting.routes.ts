@@ -4,10 +4,7 @@ import { authMiddleware, roleMiddleware } from '../../middlewares';
 
 const router = Router();
 
-router.use(authMiddleware);
-router.use(roleMiddleware('ADMIN'));
-
-router.get('/areas', ReportingController.areaReports);
-router.get('/summary', ReportingController.summary);
+router.get('/areas', authMiddleware, roleMiddleware('ADMIN'), ReportingController.areaReports);
+router.get('/summary', authMiddleware, roleMiddleware('ADMIN'), ReportingController.summary);
 
 export default router;

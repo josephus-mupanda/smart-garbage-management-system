@@ -2,12 +2,19 @@ import { Router } from 'express';
 import { OptimizationController } from './optimization.controller';
 import { authMiddleware, roleMiddleware } from '../../middlewares';
 
-const router = Router();
+const optimizationRoutes = Router();
 
-router.use(authMiddleware);
-router.use(roleMiddleware('ADMIN'));
+optimizationRoutes.get(
+  '/group-by-area',
+  authMiddleware,
+  roleMiddleware('ADMIN'),
+  OptimizationController.groupByArea,
+);
+optimizationRoutes.get(
+  '/optimized-batches',
+  authMiddleware,
+  roleMiddleware('ADMIN'),
+  OptimizationController.optimizedBatches,
+);
 
-router.get('/group-by-area', OptimizationController.groupByArea);
-router.get('/optimized-batches', OptimizationController.optimizedBatches);
-
-export default router;
+export default optimizationRoutes;

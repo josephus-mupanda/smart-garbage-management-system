@@ -2,15 +2,15 @@ import { Router } from 'express';
 import { GarbageController } from './garbage.controller';
 import { authMiddleware, roleMiddleware } from '../../middlewares';
 
-const router = Router();
+const garbageRoutes = Router();
 
-router.post('/', authMiddleware, roleMiddleware('ADMIN', 'AGENT'), GarbageController.create);
-router.get('/', authMiddleware, GarbageController.getAll);
-router.patch(
+garbageRoutes.post('/', authMiddleware, roleMiddleware('ADMIN', 'AGENT'), GarbageController.create);
+garbageRoutes.get('/', authMiddleware, GarbageController.getAll);
+garbageRoutes.patch(
   '/:id/status',
   authMiddleware,
   roleMiddleware('AGENT'),
   GarbageController.updateStatus,
 );
 
-export default router;
+export default garbageRoutes;

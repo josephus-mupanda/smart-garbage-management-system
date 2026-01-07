@@ -3,12 +3,12 @@ import { CityController } from './city/city.controller';
 import { AreaController } from './area/area.controller';
 import { authMiddleware, roleMiddleware } from '../../middlewares';
 
-const router = Router();
+const locationRoutes = Router();
 
-router.post('/cities', authMiddleware, roleMiddleware('ADMIN'), CityController.create);
-router.get('/cities', authMiddleware, CityController.getAll);
+locationRoutes.post('/cities', authMiddleware, roleMiddleware('ADMIN'), CityController.create);
+locationRoutes.get('/cities', authMiddleware, CityController.getAll);
 
-router.post('/areas', authMiddleware, roleMiddleware('ADMIN'), AreaController.create);
-router.get('/areas', authMiddleware, AreaController.getAll);
+locationRoutes.post('/areas', authMiddleware, roleMiddleware('ADMIN'), AreaController.create);
+locationRoutes.get('/areas', authMiddleware, AreaController.getAll);
 
-export default router;
+export default locationRoutes;

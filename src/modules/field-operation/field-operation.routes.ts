@@ -2,13 +2,17 @@ import { Router } from 'express';
 import { FieldOperationController } from './field-operation.controller';
 import { authMiddleware, roleMiddleware } from '../../middlewares';
 
-const router = Router();
+const fieldOperationRoutes = Router();
 
-router.use(authMiddleware);
+fieldOperationRoutes.use(authMiddleware);
 
-router.post('/', roleMiddleware('ADMIN'), FieldOperationController.create);
-router.get('/', FieldOperationController.getAll);
-router.get('/:id', FieldOperationController.getById);
-router.patch('/:id/status', roleMiddleware('ADMIN'), FieldOperationController.updateStatus);
+fieldOperationRoutes.post('/', roleMiddleware('ADMIN'), FieldOperationController.create);
+fieldOperationRoutes.get('/', FieldOperationController.getAll);
+fieldOperationRoutes.get('/:id', FieldOperationController.getById);
+fieldOperationRoutes.patch(
+  '/:id/status',
+  roleMiddleware('ADMIN'),
+  FieldOperationController.updateStatus,
+);
 
-export default router;
+export default fieldOperationRoutes;

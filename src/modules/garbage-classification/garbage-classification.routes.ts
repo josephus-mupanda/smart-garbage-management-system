@@ -2,12 +2,20 @@ import { Router } from 'express';
 import { GarbageClassificationController } from './garbage-classification.controller';
 import { authMiddleware, roleMiddleware } from '../../middlewares';
 
-const router = Router();
+const garbageClassificationRoutes = Router();
 
-router.use(authMiddleware);
+garbageClassificationRoutes.post(
+  '/categories',
+  authMiddleware,
+  roleMiddleware('ADMIN'),
+  GarbageClassificationController.createCategory,
+);
+garbageClassificationRoutes.post(
+  '/collect',
+  authMiddleware,
+  roleMiddleware('AGENT'),
+  GarbageClassificationController.classify,
+);
+garbageClassificationRoutes.get('/', authMiddleware, GarbageClassificationController.getAll);
 
-router.post('/categories', roleMiddleware('ADMIN'), GarbageClassificationController.createCategory);
-router.post('/collect', roleMiddleware('AGENT'), GarbageClassificationController.classify);
-router.get('/', GarbageClassificationController.getAll);
-
-export default router;
+export default garbageClassificationRoutes;

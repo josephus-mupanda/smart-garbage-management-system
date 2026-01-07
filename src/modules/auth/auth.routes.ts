@@ -5,33 +5,32 @@ import { AuthController } from './auth.controller';
 import { authMiddleware, validateBody } from '../../middlewares';
 import { registerSchema, loginSchema, resetPasswordSchema } from './auth.validators';
 
-const router = Router();
+const authRoutes = Router();
 
-router.post('/register', validateBody(registerSchema), AuthController.register);
-router.post('/login', validateBody(loginSchema), AuthController.login);
+authRoutes.post('/register', validateBody(registerSchema), AuthController.register);
+authRoutes.post('/login', validateBody(loginSchema), AuthController.login);
 
 // Google OAuth
-router.get('/oauth/google', passport.authenticate('google', { scope: ['profile', 'email'] }));
-router.get(
+authRoutes.get('/oauth/google', passport.authenticate('google', { scope: ['profile', 'email'] }));
+authRoutes.get(
   '/google/callback',
   passport.authenticate('google', { session: false }),
   OAuthController.callback,
 );
 
 // Facebook OAuth
-router.get('/oauth/facebook', passport.authenticate('facebook', { scope: ['email'] }));
-router.get(
+authRoutes.get('/oauth/facebook', passport.authenticate('facebook', { scope: ['email'] }));
+authRoutes.get(
   '/facebook/callback',
   passport.authenticate('facebook', { session: false }),
   OAuthController.callback,
 );
 
-router.post('/refresh-token', AuthController.refreshToken);
+authRoutes.post('/refresh-token', AuthController.refreshToken);
 
-router.post('/verify-email', AuthController.verifyEmail);
-router.post('/forgot-password', AuthController.forgotPassword);
-router.post('/reset-password', validateBody(resetPasswordSchema), AuthController.resetPassword);
+authRoutes.post('/verify-email', AuthController.verifyEmail);
+authRoutes.post('/forgot-password', AuthController.forgotPassword);
+authRoutes.post('/reset-password', validateBody(resetPasswordSchema), AuthController.resetPassword);
+authRoutes.post('/logout', authMiddleware, AuthController.logout);
 
-router.post('/logout', authMiddleware, AuthController.logout);
-
-export default router;
+export default authRoutes;
