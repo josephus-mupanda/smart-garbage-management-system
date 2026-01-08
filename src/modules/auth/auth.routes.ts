@@ -27,7 +27,7 @@ authRoutes.get(
 authRoutes.get(
   '/oauth/facebook',
   passport.authenticate('facebook', {
-    scope: ['email'],
+    scope: ['email', 'public_profile'],
   }),
 );
 

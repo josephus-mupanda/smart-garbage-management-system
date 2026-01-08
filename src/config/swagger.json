@@ -37,12 +37,12 @@
       }
     }
   },
-  "security": [{ "BearerAuth": [] }],
   "paths": {
     "/auth/register": {
       "post": {
         "tags": ["Auth"],
         "summary": "Register a new user",
+        "security": [],
         "requestBody": {
           "required": true,
           "content": {
@@ -69,6 +69,7 @@
       "post": {
         "tags": ["Auth"],
         "summary": "Login user",
+        "security": [],
         "requestBody": {
           "required": true,
           "content": {
@@ -94,6 +95,7 @@
       "post": {
         "tags": ["Auth"],
         "summary": "Refresh access token",
+        "security": [],
         "requestBody": {
           "required": true,
           "content": {
@@ -117,6 +119,7 @@
       "post": {
         "tags": ["Auth"],
         "summary": "Verify email",
+        "security": [],
         "requestBody": {
           "required": true,
           "content": {
@@ -140,6 +143,7 @@
       "post": {
         "tags": ["Auth"],
         "summary": "Request password reset",
+        "security": [],
         "requestBody": {
           "required": true,
           "content": {
@@ -163,6 +167,7 @@
       "post": {
         "tags": ["Auth"],
         "summary": "Reset password",
+        "security": [],
         "requestBody": {
           "required": true,
           "content": {
@@ -187,6 +192,7 @@
       "post": {
         "tags": ["Auth"],
         "summary": "Logout user",
+        "security": [{ "BearerAuth": [] }],
         "requestBody": {
           "required": true,
           "content": {
@@ -207,11 +213,11 @@
         }
       }
     },
-
     "/auth/oauth/google": {
       "get": {
         "tags": ["Auth"],
         "summary": "Login with Google",
+        "security": [],
         "responses": { "302": { "description": "Redirect to Google login" } }
       }
     },
@@ -219,6 +225,7 @@
       "get": {
         "tags": ["Auth"],
         "summary": "Google OAuth callback",
+        "security": [],
         "responses": {
           "200": {
             "description": "Returns user info and tokens",
@@ -248,6 +255,7 @@
       "get": {
         "tags": ["Auth"],
         "summary": "Login with Facebook",
+        "security": [],
         "responses": { "302": { "description": "Redirect to Facebook login" } }
       }
     },
@@ -255,6 +263,7 @@
       "get": {
         "tags": ["Auth"],
         "summary": "Facebook OAuth callback",
+        "security": [],
         "responses": {
           "200": {
             "description": "Returns user info and tokens",
@@ -280,11 +289,11 @@
         }
       }
     },
-
     "/field-operations": {
       "post": {
         "tags": ["Field Operations"],
         "summary": "Create field operation (ADMIN)",
+        "security": [{ "BearerAuth": [] }],
         "requestBody": {
           "required": true,
           "content": {
@@ -292,15 +301,25 @@
               "schema": {
                 "type": "object",
                 "properties": {
-                  "name": { "type": "string", "example": "Street Cleaning" },
-                  "description": { "type": "string", "example": "Clean streets in downtown" },
-                  "scheduledAt": {
+                  "title": {
                     "type": "string",
-                    "format": "date-time",
-                    "example": "2026-01-10T09:00:00Z"
+                    "example": "Downtown Waste Collection"
+                  },
+                  "description": {
+                    "type": "string",
+                    "example": "Collect waste from downtown area bins"
+                  },
+                  "assignedAgentId": {
+                    "type": "string",
+                    "example": "agent-uuid-here"
+                  },
+                  "garbageLocationIds": {
+                    "type": "array",
+                    "items": { "type": "string" },
+                    "example": ["garbage-location-1", "garbage-location-2"]
                   }
                 },
-                "required": ["name", "description", "scheduledAt"]
+                "required": ["title", "assignedAgentId"]
               }
             }
           }
@@ -310,6 +329,7 @@
       "get": {
         "tags": ["Field Operations"],
         "summary": "Get all field operations",
+        "security": [{ "BearerAuth": [] }],
         "responses": { "200": { "description": "List of operations" } }
       }
     },
@@ -317,6 +337,7 @@
       "get": {
         "tags": ["Field Operations"],
         "summary": "Get field operation by ID",
+        "security": [{ "BearerAuth": [] }],
         "parameters": [
           { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
         ],
@@ -330,6 +351,7 @@
       "patch": {
         "tags": ["Field Operations"],
         "summary": "Update operation status (ADMIN)",
+        "security": [{ "BearerAuth": [] }],
         "requestBody": {
           "required": true,
           "content": {
@@ -344,11 +366,11 @@
         "responses": { "200": { "description": "Status updated" } }
       }
     },
-
     "/garbage": {
       "post": {
         "tags": ["Garbage Locations"],
         "summary": "Create garbage location",
+        "security": [{ "BearerAuth": [] }],
         "requestBody": {
           "required": true,
           "content": {
@@ -356,10 +378,24 @@
               "schema": {
                 "type": "object",
                 "properties": {
-                  "locationName": { "type": "string", "example": "Downtown Bin 1" },
-                  "areaId": { "type": "string", "example": "area-uuid" }
+                  "description": {
+                    "type": "string",
+                    "example": "Large pile of plastic waste near market"
+                  },
+                  "coordinates": {
+                    "type": "object",
+                    "properties": {
+                      "latitude": { "type": "number", "example": -1.9706 },
+                      "longitude": { "type": "number", "example": 30.1044 }
+                    },
+                    "required": ["latitude", "longitude"]
+                  },
+                  "areaId": {
+                    "type": "string",
+                    "example": "550e8400-e29b-41d4-a716-446655440000"
+                  }
                 },
-                "required": ["locationName", "areaId"]
+                "required": ["description", "coordinates", "areaId"]
               }
             }
           }
@@ -369,6 +405,7 @@
       "get": {
         "tags": ["Garbage Locations"],
         "summary": "Get all garbage locations",
+        "security": [{ "BearerAuth": [] }],
         "responses": { "200": { "description": "List of garbage locations" } }
       }
     },
@@ -376,6 +413,7 @@
       "patch": {
         "tags": ["Garbage Locations"],
         "summary": "Update garbage status",
+        "security": [{ "BearerAuth": [] }],
         "parameters": [
           { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
         ],
@@ -393,11 +431,11 @@
         "responses": { "200": { "description": "Status updated" } }
       }
     },
-
     "/garbage-classification/categories": {
       "post": {
         "tags": ["Garbage Classification"],
         "summary": "Create garbage category (ADMIN)",
+        "security": [{ "BearerAuth": [] }],
         "requestBody": {
           "required": true,
           "content": {
@@ -420,6 +458,7 @@
       "post": {
         "tags": ["Garbage Classification"],
         "summary": "Classify collected garbage (AGENT)",
+        "security": [{ "BearerAuth": [] }],
         "requestBody": {
           "required": true,
           "content": {
@@ -427,11 +466,11 @@
               "schema": {
                 "type": "object",
                 "properties": {
-                  "garbageId": { "type": "string", "example": "garbage-uuid" },
+                  "garbageLocationId": { "type": "string", "example": "garbage-uuid" },
                   "categoryId": { "type": "string", "example": "category-uuid" },
-                  "weight": { "type": "number", "example": 12.5 }
+                  "quantityKg": { "type": "number", "example": 12.5 }
                 },
-                "required": ["garbageId", "categoryId", "weight"]
+                "required": ["garbageId", "categoryId", "quantityKg"]
               }
             }
           }
@@ -443,14 +482,15 @@
       "get": {
         "tags": ["Garbage Classification"],
         "summary": "Get all classified garbage",
+        "security": [{ "BearerAuth": [] }],
         "responses": { "200": { "description": "Classification list" } }
       }
     },
-
     "/locations/cities": {
       "post": {
         "tags": ["Locations"],
         "summary": "Create city (ADMIN)",
+        "security": [{ "BearerAuth": [] }],
         "requestBody": {
           "required": true,
           "content": {
@@ -468,6 +508,7 @@
       "get": {
         "tags": ["Locations"],
         "summary": "Get all cities",
+        "security": [{ "BearerAuth": [] }],
         "responses": { "200": { "description": "Cities list" } }
       }
     },
@@ -475,6 +516,7 @@
       "post": {
         "tags": ["Locations"],
         "summary": "Create area (ADMIN)",
+        "security": [{ "BearerAuth": [] }],
         "requestBody": {
           "required": true,
           "content": {
@@ -495,14 +537,15 @@
       "get": {
         "tags": ["Locations"],
         "summary": "Get all areas",
+        "security": [{ "BearerAuth": [] }],
         "responses": { "200": { "description": "Areas list" } }
       }
     },
-
     "/optimization/group-by-area": {
       "get": {
         "tags": ["Optimization"],
         "summary": "Group garbage locations by area",
+        "security": [{ "BearerAuth": [] }],
         "responses": { "200": { "description": "Grouped result" } }
       }
     },
@@ -510,14 +553,23 @@
       "get": {
         "tags": ["Optimization"],
         "summary": "Generate optimized field operation batches",
+        "security": [{ "BearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "distanceKm",
+            "in": "query",
+            "schema": { "type": "number", "default": 0.5 },
+            "description": "Maximum distance between locations in a batch (kilometers)"
+          }
+        ],
         "responses": { "200": { "description": "Optimized batches" } }
       }
     },
-
     "/reports/areas": {
       "get": {
         "tags": ["Reporting"],
         "summary": "Area-based garbage reports",
+        "security": [{ "BearerAuth": [] }],
         "responses": { "200": { "description": "Area reports" } }
       }
     },
@@ -525,6 +577,7 @@
       "get": {
         "tags": ["Reporting"],
         "summary": "Operational summary report",
+        "security": [{ "BearerAuth": [] }],
         "responses": { "200": { "description": "Summary data" } }
       }
     }

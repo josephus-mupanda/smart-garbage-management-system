@@ -1,5 +1,6 @@
 import jwt from 'jsonwebtoken';
 import { Request, Response, NextFunction } from 'express';
+import { env } from '../config';
 
 export const authMiddleware = (
   req: Request,
@@ -15,9 +16,16 @@ export const authMiddleware = (
   const token = authHeader.split(' ')[1];
 
   try {
-    const payload = jwt.verify(token, process.env.JWT_ACCESS_SECRET as string);
+    // Verify token and cast to JwtUserPayload
+    const payload = jwt.verify(token, env.jwt.accessSecret) as {
+      id: string;
+      role: 'ADMIN' | 'AGENT';
+    };
 
-    req.user = { user: payload as any, tokens: {} };
+    req.user = {
+      id: payload.id,
+      role: payload.role,
+    };
     next();
   } catch {
     return res.status(401).json({ message: 'Invalid or expired token' });

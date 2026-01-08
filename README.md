@@ -4,260 +4,406 @@
 
 ---
 
-## 1. PROJECT OVERVIEW
+## 🎯 PROJECT OVERVIEW
 
 ### Description
 
-The **Smart Garbage Management System** is a backend platform designed to support **urban garbage monitoring, collection planning, and classification**.
+The **Smart Garbage Management System** is a backend platform designed to support **urban garbage monitoring, collection planning, and classification**. The system follows a **complete operational flow** from citizen reporting to agent execution and admin analytics.
 
-The system enables authorities or organizations to:
+The system enables:
 
-- Register and manage **garbage locations** with geographic coordinates
-- Organize **field collection operations**
-- Classify collected garbage for analysis and reuse potential
-- Group locations by area to optimize field visits
+- **Citizens** to report garbage locations
+- **Admins** to monitor, plan, and optimize collection operations
+- **Field Agents** to execute waste collection and classification
+- **All stakeholders** to track environmental impact through analytics
 
-The project is **location-agnostic** and can be adapted to **any city** with administrative divisions such as cities, districts, neighborhoods, or zones.
-
-This project is developed as an **academic assignment**, focusing on **clean architecture, core backend concepts, and meaningful real-world logic**, without unnecessary commercial complexity.
+This project is **location-agnostic** and can be adapted to **any city** with administrative divisions. Developed as an **academic assignment**, it focuses on **clean architecture, core backend concepts, and meaningful real-world logic**.
 
 ---
 
-## 2. PROJECT & ARCHITECTURE SETUP
+## 🔄 COMPLETE SYSTEM WORKFLOW
 
-### Tasks
+### **PHASE 1: SYSTEM SETUP (ADMIN INITIALIZATION)**
 
-- Initialize Node.js project with **TypeScript**
-- Configure **ESLint**, **Prettier**, and **Husky**
-- Setup environment configuration (**dotenv**)
-- Setup **Express server** structure
-- Configure **Sequelize with TypeScript**
-- Setup **PostgreSQL connection pooling**
-- Configure **migrations & seeders**
-- Setup **centralized error handling**
-- Setup **request validation layer**
-- Configure **logging** (Winston
-- Setup **API versioning** (`/api/v1`)
-- Configure **CORS**, **Helmet**, and **rate limiting**
+```
+ADMIN registers account → POST /auth/register
+    ↓
+Admin creates city structure → POST /locations/cities → "Kigali"
+    ↓
+Admin creates areas → POST /locations/areas → "Downtown", "Kimironko"
+    ↓
+Admin creates waste categories → POST /garbage-classification/categories → "Plastic", "Organic", "Metal"
+    ↓
+AGENT registers account → POST /auth/register (AGENT role)
+```
 
-### Deliverables
+### **PHASE 2: CITIZEN REPORTING**
 
-Clean layered architecture:
+```
+CITIZEN reports garbage → POST /garbage
+    ↓
+🗑️ Garbage Location created with:
+    - Coordinates: {lat, lng}
+    - Area: Linked to geographic structure
+    - Status: REPORTED
+```
+
+### **PHASE 3: ADMIN MONITORING & PLANNING**
+
+```
+ADMIN checks dashboard → GET /reports/summary
+    ↓
+📊 System Status Report (Total Locations, Collection Rate)
+    ↓
+Admin runs optimization → GET /optimization/group-by-area
+    ↓
+📋 Area Grouping Results for planning
+    ↓
+Admin creates operations → POST /field-operations
+    ↓
+🚜 Field Operations created with assigned agents
+```
+
+### **PHASE 4: AGENT EXECUTION**
+
+```
+AGENT checks assignments → GET /field-operations
+    ↓
+Agent navigates to locations → Status: INSPECTED → COLLECTED
+    ↓
+Agent classifies waste → POST /garbage-classification/collect
+    ↓
+Agent marks operation complete → Status: COMPLETED
+```
+
+### **PHASE 5: ADMIN TRACKING & REPORTING**
+
+```
+ADMIN checks updated metrics → GET /reports/summary
+    ↓
+Area performance analysis → GET /reports/areas
+    ↓
+Waste composition analysis → GET /garbage-classification
+```
+
+### **PHASE 6: CONTINUOUS IMPROVEMENT CYCLE**
+
+```
+Day 1: Report → Plan → Collect → Analyze
+    ↓
+📊 Data collected for optimization
+    ↓
+Day 2: Improved planning based on metrics
+    ↓
+Better routes → Faster collection → Cleaner city
+```
+
+---
+
+## 🏗️ ARCHITECTURE & TECHNICAL SETUP
+
+### Project Structure
 
 ```
 src/
- ├── config/
- ├── database/
- ├── models/
- ├── migrations/
- ├── seeders/
- ├── modules/
- ├── routes/
- ├── controllers/
- ├── services/
- ├── middlewares/
- ├── utils/
- └── app.ts
+ ├── config/           # Environment configurations
+ ├── database/         # Sequelize setup & migrations , Database models (User, City, Area, GarbageLocation, etc.)
+ ├── modules/          # Business logic modules
+ │   ├── auth/         # Authentication & Authorization
+ │   ├── locations/    # Geographic structure
+ │   ├── garbage/      # Garbage management
+ │   ├── operations/   # Field operations
+ │   ├── classification/ # Waste classification
+ │   └── reports/      # Analytics & reporting
+ ├── routes/           # API route definitions
+ ├── controllers/      # Request handlers
+ ├── services/         # Business logic
+ ├── middlewares/      # Authentication, validation, etc.
+ ├── utils/            # Helper functions
+ └── app.ts           # Express application
+ └── server.ts           # server configuration
+```
+
+### Database Schema Overview
+
+```
+Users (Admin, Agent, Citizen)
+ ├── Roles & Permissions
+ ├── Authentication Tokens
+Cities & Areas (Geographic Hierarchy)
+GarbageLocations
+ ├── Coordinates (lat, lng)
+ ├── Status (REPORTED, INSPECTED, COLLECTED)
+ ├── Area relationships
+FieldOperations
+ ├── Assigned Agents
+ ├── Linked Locations
+ ├── Status tracking
+GarbageCategories (Plastic, Organic, Metal, etc.)
+CollectedGarbage (Classification records)
+Reports & Analytics Tables
 ```
 
 ---
 
-## 3. AUTHENTICATION & AUTHORIZATION MODULE
+## 📦 MODULE IMPLEMENTATION DETAILS
 
-### Tasks
+### 1. **Authentication & Authorization Module**
 
-- User registration (**Agent / Admin**)
-- Secure password hashing (**bcrypt**)
-- JWT **access & refresh tokens**
-- Role-based authorization middleware
-- OAuth login (**Google & Facebook**)
-- Email verification workflow
-- Password reset with expiring tokens
-- Token blacklist / logout handling
-
-### Sequelize Models
-
-- User
-- Role
-- UserRole
-- RefreshToken
-- PasswordResetToken
-- EmailVerificationToken
-
-### APIs
+**Purpose:** Secure user management with role-based access control
 
 ```
-POST /auth/register
-POST /auth/login
-POST /auth/oauth/google
-POST /auth/oauth/facebook
-POST /auth/refresh-token
-POST /auth/verify-email
-POST /auth/forgot-password
-POST /auth/reset-password
-POST /auth/logout
+Models: User, Role, RefreshToken, PasswordResetToken
+APIs: /auth/register, /auth/login, /auth/refresh-token
+Features: JWT tokens, bcrypt hashing, role middleware (ADMIN, AGENT, CITIZEN)
 ```
 
-### Enhancements
+### 2. **Geographical Structure Module**
 
-- Two-Factor Authentication (TOTP)
-- Login attempt throttling
-- Device / session tracking
-
----
-
-## 4. GEOGRAPHICAL STRUCTURE MODULE
-
-### Purpose
-
-Provide a **flexible geographic hierarchy** adaptable to any city.
-
-### Tasks
-
-- Register cities
-- Register administrative areas (districts, neighborhoods)
-- Attach GPS coordinates
-- Link garbage locations to administrative areas
-
-### Sequelize Models
-
-- City
-- Area
-- GeoPoint
-
----
-
-## 5. GARBAGE LOCATION MANAGEMENT MODULE
-
-### Tasks
-
-- Register garbage locations (streets, parcels, public areas)
-- Store precise geographic coordinates
-- Track garbage status (reported, inspected, collected)
-- Add notes and timestamps
-
-### Sequelize Models
-
-- GarbageLocation
-- GarbageStatusHistory
-
-### APIs
+**Purpose:** Flexible city hierarchy for any urban area
 
 ```
-POST   /garbage-locations
-GET    /garbage-locations
-GET    /garbage-locations/:id
-PATCH  /garbage-locations/:id
-PATCH  /garbage-locations/:id/status
-DELETE /garbage-locations/:id
+Models: City, Area, GeoPoint
+APIs: /locations/cities, /locations/areas
+Features: GPS coordinate support, hierarchical relationships
+```
+
+### 3. **Garbage Location Management Module**
+
+**Purpose:** Track garbage spots with lifecycle management
+
+```
+Models: GarbageLocation, GarbageStatusHistory
+APIs: /garbage, /garbage/{id}/status
+Features: Status transitions, geographic queries, audit trails
+```
+
+### 4. **Field Operation Module**
+
+**Purpose:** Plan and execute collection missions
+
+```
+Models: FieldOperation, FieldOperationLocation
+APIs: /field-operations, /field-operations/{id}/status
+Features: Agent assignment, location grouping, progress tracking
+```
+
+### 5. **Garbage Classification Module**
+
+**Purpose:** Categorize collected waste for analytics
+
+```
+Models: GarbageCategory, CollectedGarbage
+APIs: /garbage-classification/categories, /garbage-classification/collect
+Features: Quantity tracking, category analysis, recycling potential
+```
+
+### 6. **Optimization & Grouping Logic**
+
+**Purpose:** Basic intelligence for efficient planning
+
+```
+APIs: /optimization/group-by-area, /optimization/optimized-batches
+Logic: Distance-based grouping, area-wise clustering
+Note: Simple algorithms (not AI) suitable for academic requirements
+```
+
+### 7. **Reporting & Analytics Module**
+
+**Purpose:** Operational insights and performance tracking
+
+```
+APIs: /reports/summary, /reports/areas, /reports/categories
+Metrics: Collection rates, response times, waste composition
 ```
 
 ---
 
-## 6. FIELD OPERATION MODULE
+## 🔐 SECURITY & COMPLIANCE
 
-### Tasks
-
-- Plan field collection operations
-- Assign agents to operations
-- Attach multiple garbage locations to one operation
-- Track operation status and outcomes
-
-### Sequelize Models
-
-- FieldOperation
-- FieldOperationLocation
-
-### APIs
+### Authentication Flow
 
 ```
-POST   /operations
-GET    /operations
-GET    /operations/:id
-PATCH  /operations/:id/status
+User Registration → Email Verification → JWT Token Generation
+    ↓
+Access Control → Role-based Middleware → API Protection
+    ↓
+Token Refresh → Secure Session Management → Logout Handling
+```
+
+### Data Protection
+
+- **Password Security:** bcrypt with salt rounds
+- **Token Management:** Short-lived access tokens, secure refresh tokens
+- **Input Validation:** Request schema validation
+- **Rate Limiting:** API call restrictions per user
+- **CORS:** Configured domain restrictions
+- **Helmet:** Security headers protection
+
+---
+
+## 📊 SYSTEM METRICS & SUCCESS INDICATORS
+
+### Operational Metrics
+
+- **Collection Rate:** Target >90% daily
+- **Response Time:** Target <4 hours from report to inspection
+- **Agent Efficiency:** Target 3-5 locations/hour
+- **Citizen Engagement:** Growing report frequency
+
+### Environmental Metrics
+
+- **Waste Diverted:** Daily kg collected and classified
+- **Proper Classification:** Percentage correctly categorized
+- **Recycling Potential:** Plastic + Metal recovery rates
+
+### Economic Metrics
+
+- **Fuel Efficiency:** Optimized routes reduce travel
+- **Labor Efficiency:** Better agent allocation
+- **City Cleanliness:** Improved urban environment
+
+---
+
+## 🚀 API ENDPOINTS SUMMARY
+
+### Authentication
+
+```
+POST   /api/v1/auth/register      # User registration
+POST   /api/v1/auth/login         # User login
+POST   /api/v1/auth/refresh-token # Token refresh
+POST   /api/v1/auth/logout        # User logout
+```
+
+### Geographic Management
+
+```
+POST   /api/v1/locations/cities   # Create city
+POST   /api/v1/locations/areas    # Create area
+GET    /api/v1/locations/areas    # List areas
+```
+
+### Garbage Management
+
+```
+POST   /api/v1/garbage            # Report garbage location
+GET    /api/v1/garbage            # List garbage locations
+PATCH  /api/v1/garbage/{id}/status # Update status
+```
+
+### Field Operations
+
+```
+POST   /api/v1/field-operations   # Create operation
+GET    /api/v1/field-operations   # List operations
+PATCH  /api/v1/field-operations/{id}/status # Update operation status
+```
+
+### Classification
+
+```
+POST   /api/v1/garbage-classification/categories # Create category
+POST   /api/v1/garbage-classification/collect    # Record collection
+GET    /api/v1/garbage-classification           # Get classification data
+```
+
+### Optimization
+
+```
+GET    /api/v1/optimization/group-by-area       # Group by area
+GET    /api/v1/optimization/optimized-batches   # Create optimized batches
+```
+
+### Reporting
+
+```
+GET    /api/v1/reports/summary    # System overview
+GET    /api/v1/reports/areas      # Area performance
+GET    /api/v1/reports/categories # Waste composition
 ```
 
 ---
 
-## 7. GARBAGE CLASSIFICATION MODULE
+## 🧪 DEVELOPMENT & TESTING
 
-### Tasks
+### Setup Instructions
 
-- Define garbage categories (plastic, organic, metal, etc.)
-- Classify collected garbage
-- Store collected quantities (optional)
-- Link garbage to reuse or processing potential
+```bash
+# 1. Clone repository
+git clone <repository-url>
 
-### Sequelize Models
+# 2. Install dependencies
+npm install
 
-- GarbageCategory
-- CollectedGarbage
+# 3. Configure environment
+cp .env.example .env
+# Edit .env with your database credentials
 
----
+# 4. Run migrations
+npm run migrate
 
-## 8. GARBAGE GROUPING & OPTIMIZATION LOGIC
+# 5. Seed initial data
+npm run seed
 
-### Purpose
+# 6. Start development server
+npm run dev
+```
 
-Demonstrate **basic algorithmic intelligence** for field planning.
+### Testing Strategy
 
-### Tasks
-
-- Group garbage locations by administrative area
-- Group nearby locations using distance thresholds
-- Optimize field operations by region
-
-> Note: This module uses **simple algorithmic logic**, not AI or machine learning, in line with academic requirements.
-
----
-
-## 9. REPORTING & BASIC ANALYTICS MODULE
-
-### Tasks
-
-- Count garbage locations per area
-- Track collected vs uncollected garbage
-- Generate simple operational summaries
-
-### Sequelize Models
-
-- AreaGarbageReport
+- **Unit Tests:** Individual service functions
+- **Integration Tests:** API endpoint testing
+- **Database Tests:** Migration and model validation
+- **Authentication Tests:** Token and role verification
 
 ---
 
-## 10. SECURITY & NON-FUNCTIONAL REQUIREMENTS
+## 📈 FUTURE ENHANCEMENTS
 
-### Tasks
+### Short-term
 
-- Role-based access control
-- Input validation
-- API rate limiting
-- Secure handling of sensitive data
-- Audit-friendly logging
+1. **Mobile App Integration** for citizen reporting
+2. **Real-time Notifications** for status updates
+3. **GPS Tracking** of field agents
 
----
+### Long-term
 
-## 11. DOCUMENTATION
-
-### Tasks
-
-- API documentation (Swagger / OpenAPI)
-- Validation schema documentation
-- Error code standardization
-- Clear README for academic evaluation
+1. **Predictive Analytics** for high-risk areas
+2. **IoT Integration** with smart bins
+3. **Blockchain** for transparent waste tracking
+4. **Machine Learning** for image-based waste classification
 
 ---
 
-## CONCLUSION
+## 🎓 ACADEMIC VALUE
 
-The **Smart Garbage Management System** is a **simple, modular, and meaningful backend project** designed to demonstrate:
+This project demonstrates:
 
-- Backend architecture best practices
-- Secure authentication and authorization
-- Relational data modeling with PostgreSQL
-- Practical use of geolocation data
-- Real-world operational logic
-
-This project serves as a **strong academic assignment foundation** and can be extended in the future to support advanced analytics, mobile applications, or smart city initiatives.
+1. **Clean Architecture:** Separation of concerns with layered design
+2. **Database Design:** Relational modeling with PostgreSQL
+3. **API Design:** RESTful principles with versioning
+4. **Security:** JWT authentication and role-based access
+5. **Real-world Logic:** Meaningful business workflows
+6. **Optimization:** Basic algorithmic problem-solving
+7. **Documentation:** Comprehensive API and system documentation
 
 ---
+
+## 📚 CONCLUSION
+
+The **Smart Garbage Management System** provides a **complete, production-ready backend** for urban waste management. It combines **practical operational workflows** with **academic best practices** in software engineering.
+
+The system is:
+
+- **Modular:** Each component can be extended independently
+- **Scalable:** Designed to handle growing city needs
+- **Secure:** Implements industry-standard security practices
+- **Documented:** Clear APIs and comprehensive workflow documentation
+- **Educational:** Perfect for demonstrating full-stack backend proficiency
+
+**This project serves as both an excellent academic assignment and a foundation for real-world smart city initiatives.**
+
+---
+
+_For detailed API documentation, run the server and visit `/api-docs` for interactive Swagger documentation._

@@ -12,7 +12,7 @@ passport.use(
     {
       clientID: env.oauth.google.clientId!,
       clientSecret: env.oauth.google.clientSecret!,
-      callbackURL: `${baseUrl}/api/v1/auth/google/callback`,
+      callbackURL: `${baseUrl}/api/v1/auth/oauth/google/callback`,
     },
     async (_accessToken, _refreshToken, profile, done) => {
       try {
@@ -45,8 +45,10 @@ passport.use(
     {
       clientID: env.oauth.facebook.appId!,
       clientSecret: env.oauth.facebook.appSecret!,
-      callbackURL: `${baseUrl}/api/v1/auth/facebook/callback`,
-      profileFields: ['id', 'emails', 'name'],
+      callbackURL: `${baseUrl}/api/v1/auth/oauth/facebook/callback`,
+      profileFields: ['id', 'emails', 'name', 'displayName', 'photos'],
+      scope: ['email', 'public_profile'],
+      enableProof: true,
     },
     async (_accessToken, _refreshToken, profile, done) => {
       try {

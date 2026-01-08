@@ -6,8 +6,9 @@ export const roleMiddleware = (...roles: string[]) => {
       return res.sendStatus(401); // Not authenticated
     }
 
-    if (!roles.includes(req.user.role)) {
-      return res.sendStatus(403); // Forbidden
+    const userRole = (req.user as any).role || (req.user as any).user?.role;
+    if (!userRole || !roles.includes(userRole)) {
+      return res.sendStatus(403);
     }
     next();
   };

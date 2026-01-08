@@ -13,7 +13,7 @@ garbageClassificationRoutes.post(
 garbageClassificationRoutes.post(
   '/collect',
   authMiddleware,
-  roleMiddleware('AGENT'),
+  roleMiddleware('ADMIN', 'AGENT'),
   GarbageClassificationController.classify,
 );
 garbageClassificationRoutes.get('/', authMiddleware, GarbageClassificationController.getAll);

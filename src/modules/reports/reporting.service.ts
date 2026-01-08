@@ -4,7 +4,6 @@ import { GarbageLocation } from '../garbage-location/garbage-location.model';
 export class ReportingService {
   static async generateAreaReports() {
     const areas = await Area.findAll();
-
     const reports = [];
 
     for (const area of areas) {
@@ -13,13 +12,17 @@ export class ReportingService {
       });
 
       const collected = locations.filter((l) => l.status === 'COLLECTED').length;
+      const total = locations.length;
+      const collectionRate = total > 0 ? ((collected / total) * 100).toFixed(2) + '%' : '0%';
 
       reports.push({
         areaId: area.id,
         areaName: area.name,
-        totalLocations: locations.length,
+        totalLocations: total,
         collected,
-        uncollected: locations.length - collected,
+        uncollected: total - collected,
+        collectionRate,
+        cityName: area.city?.name,
       });
     }
 
@@ -31,12 +34,15 @@ export class ReportingService {
     const collected = await GarbageLocation.count({
       where: { status: 'COLLECTED' },
     });
+    const areasCount = await Area.count();
 
     return {
       totalLocations: total,
       collected,
       uncollected: total - collected,
       collectionRate: total ? ((collected / total) * 100).toFixed(2) + '%' : '0%',
+      areasCovered: areasCount,
+      timestamp: new Date().toISOString(), // Add timestamp
     };
   }
 }

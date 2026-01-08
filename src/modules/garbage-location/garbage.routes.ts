@@ -9,7 +9,7 @@ garbageRoutes.get('/', authMiddleware, GarbageController.getAll);
 garbageRoutes.patch(
   '/:id/status',
   authMiddleware,
-  roleMiddleware('AGENT'),
+  roleMiddleware('ADMIN', 'AGENT'),
   GarbageController.updateStatus,
 );
 
