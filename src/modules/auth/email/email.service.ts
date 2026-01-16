@@ -1,49 +1,53 @@
 import nodemailer from 'nodemailer';
 import { env } from '../../../config/env';
 import { logger } from '../../../config/logger';
+import { User } from '../models';
 
-// Email templates with YOUR preferred URLs
 const EmailTemplates = {
-  VERIFICATION: (token: string) => ({
+  VERIFICATION: (otp: string, userId: string) => ({
     subject: 'Verify Your Email Address',
     html: `
       <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
         <h2>Welcome to Smart Garbage System!</h2>
-        <p>Thank you for registering. Please verify your email address by clicking the button below:</p>
-        <div style="text-align: center; margin: 30px 0;">
-          <a href="${env.node === 'production' ? 'https://yourdomain.com' : 'http://localhost:5000'}/api/v1/auth/verify-email?token=${token}" 
-             style="background-color: #4CAF50; color: white; padding: 12px 24px; text-decoration: none; border-radius: 4px; display: inline-block;">
-            Verify Email Address
-          </a>
+        <p>Thank you for registering. Please verify your email address using the following 6-digit code:</p>
+        
+        <div style="background: #f4f4f4; padding: 20px; text-align: center; margin: 20px 0; border-radius: 5px;">
+          <h1 style="margin: 0; font-size: 32px; letter-spacing: 10px; color: #333;">${otp}</h1>
         </div>
-        <p>Or copy and paste this link in your browser:</p>
-        <p style="background-color: #f5f5f5; padding: 10px; border-radius: 4px; word-break: break-all;">
-          ${env.node === 'production' ? 'https://yourdomain.com' : 'http://localhost:5000'}/api/v1/auth/verify-email?token=${token}
-        </p>
-        <p>This link will expire in 24 hours.</p>
+        
+        <p><strong>Your User ID:</strong> ${userId}</p>
+        <p><strong>Instructions:</strong></p>
+        <ol>
+          <li>Go to the verification page: <a href="${env.node === 'production' ? 'https://yourdomain.com' : 'http://localhost:3000'}/verify-email">Verify Email</a></li>
+          <li>Enter your User ID and the OTP code above</li>
+        </ol>
+        
+        <p>This code will expire in 10 minutes.</p>
         <p>If you didn't create an account, you can safely ignore this email.</p>
       </div>
     `,
   }),
 
-  PASSWORD_RESET: (token: string) => ({
+  PASSWORD_RESET: (otp: string, userId: string) => ({
     subject: 'Reset Your Password',
     html: `
       <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
         <h2>Password Reset Request</h2>
-        <p>We received a request to reset your password. Click the button below to create a new password:</p>
-        <div style="text-align: center; margin: 30px 0;">
-          <a href="${env.node === 'production' ? 'https://yourdomain.com' : 'http://localhost:5000'}/api/v1/auth/reset-password-form?token=${token}" 
-             style="background-color: #2196F3; color: white; padding: 12px 24px; text-decoration: none; border-radius: 4px; display: inline-block;">
-            Reset Password
-          </a>
+        <p>We received a request to reset your password. Please use the following 6-digit code:</p>
+        
+        <div style="background: #f4f4f4; padding: 20px; text-align: center; margin: 20px 0; border-radius: 5px;">
+          <h1 style="margin: 0; font-size: 32px; letter-spacing: 10px; color: #333;">${otp}</h1>
         </div>
-        <p>Or copy and paste this link in your browser:</p>
-        <p style="background-color: #f5f5f5; padding: 10px; border-radius: 4px; word-break: break-all;">
-          ${env.node === 'production' ? 'https://yourdomain.com' : 'http://localhost:5000'}/api/v1/auth/reset-password-form?token=${token}
-        </p>
-        <p>This link will expire in 1 hour.</p>
-        <p>If you didn't request a password reset, please ignore this email or contact support if you're concerned.</p>
+        
+        <p><strong>Your Email:</strong> ${userId}</p>
+        <p><strong>Instructions:</strong></p>
+        <ol>
+          <li>Go to the password reset page: <a href="${env.node === 'production' ? 'https://yourdomain.com' : 'http://localhost:3000'}/reset-password">Reset Password</a></li>
+          <li>Enter your email and the OTP code above</li>
+        </ol>
+        
+        <p>This code will expire in 1 hour.</p>
+        <p>If you didn't request a password reset, please ignore this email.</p>
       </div>
     `,
   }),
@@ -105,31 +109,31 @@ export class EmailService {
   /**
    * Send verification email (async - won't block)
    */
-  static async sendVerificationEmail(email: string, token: string): Promise<void> {
-    const template = EmailTemplates.VERIFICATION(token);
+  static async sendVerificationEmail(email: string, otp: string): Promise<void> {
+    // You need to get the userId - this requires passing it or looking it up
+    const user = await User.findOne({ where: { email } });
+    if (!user) {
+      logger.error(`User not found for email: ${email}`);
+      return;
+    }
+
+    const template = EmailTemplates.VERIFICATION(otp, user.id);
 
     // Send in background without waiting
     this.sendEmail(email, template.subject, template.html)
       .then(() => logger.info(`Verification email sent to ${email}`))
       .catch((error) => logger.error(`Failed to send verification email to ${email}:`, error));
-
-    // Return immediately - email sends in background
-    return Promise.resolve();
   }
 
   /**
    * Send password reset email (async - won't block)
    */
-  static async sendPasswordResetEmail(email: string, token: string): Promise<void> {
-    const template = EmailTemplates.PASSWORD_RESET(token);
+  static async sendPasswordResetEmail(email: string, otp: string): Promise<void> {
+    const template = EmailTemplates.PASSWORD_RESET(otp, email);
 
-    // Send in background without waiting
     this.sendEmail(email, template.subject, template.html)
       .then(() => logger.info(`Password reset email sent to ${email}`))
       .catch((error) => logger.error(`Failed to send password reset email to ${email}:`, error));
-
-    // Return immediately - email sends in background
-    return Promise.resolve();
   }
 
   /**

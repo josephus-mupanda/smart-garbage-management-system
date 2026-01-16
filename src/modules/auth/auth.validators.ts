@@ -13,6 +13,14 @@ export const loginSchema = Joi.object<LoginDTO>({
 });
 
 export const resetPasswordSchema = Joi.object<ResetPasswordDTO>({
-  token: Joi.string().required(),
+  token: Joi.string()
+    .length(6)
+    .regex(/^[0-9]+$/)
+    .required()
+    .messages({
+      'string.length': 'OTP must be exactly 6 digits',
+      'string.pattern.base': 'OTP must contain only numbers (0-9)',
+    }),
   newPassword: Joi.string().min(6).required(),
+  email: Joi.string().email().required(),
 });

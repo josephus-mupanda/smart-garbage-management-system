@@ -2,7 +2,7 @@ import { Router } from 'express';
 import passport from './oauth';
 import { OAuthController } from './oauth';
 import { AuthController } from './auth.controller';
-import { EmailController } from '../auth/email/email.controller';
+import { OTPController } from '../auth/email/email.controller';
 import { authMiddleware, validateBody } from '../../middlewares';
 import { registerSchema, loginSchema, resetPasswordSchema } from './auth.validators';
 
@@ -40,9 +40,9 @@ authRoutes.get(
 authRoutes.post('/refresh-token', AuthController.refreshToken);
 
 // Email verification (GET - for email links)
-authRoutes.get('/verify-email', EmailController.verifyEmailGet);
+authRoutes.get('/verify-email', OTPController.verifyEmailForm);
 // Password reset form (GET - for email links)
-authRoutes.get('/reset-password-form', EmailController.resetPasswordForm);
+authRoutes.get('/reset-password-form', OTPController.resetPasswordForm);
 
 authRoutes.post('/verify-email', AuthController.verifyEmail);
 authRoutes.post('/forgot-password', AuthController.forgotPassword);

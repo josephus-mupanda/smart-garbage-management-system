@@ -13,6 +13,7 @@ import {
   EmailVerificationToken,
   PasswordResetToken,
 } from '../models';
+import { OTPUtils } from '../../../utils/otp-utils';
 
 export class TokenService {
   static async generateAuthTokens(user: JwtUserPayload): Promise<AuthTokens> {
@@ -78,13 +79,18 @@ export class TokenService {
   }
 
   static async createEmailVerificationToken(userId: string): Promise<string> {
-    const token = signJwt({ id: userId }, env.jwt.emailSecret, env.jwt.emailExpiresIn);
-
-    // Store token in database for tracking
+    // Check rate limit first
+    const rateLimit = await OTPUtils.checkRateLimit(userId, 'email');
+    if (!rateLimit.allowed) {
+      throw new Error(`Too many attempts. Please wait ${rateLimit.waitSeconds} seconds.`);
+    }
+    // Generate 6-digit OTP
+    const token = OTPUtils.generateOTP();
+    // Store OTP in database (we'll reuse the token field for OTP)
     await EmailVerificationToken.create({
-      token,
+      token: token, // Store OTP in token field
       userId,
-      expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000), // 24 hours
+      expiresAt: OTPUtils.calculateExpiry(10), // 10min
       verified: false,
     });
 
@@ -98,19 +104,30 @@ export class TokenService {
 
     return token;
   }
-  static async verifyEmailToken(token: string): Promise<void> {
-    const payload = jwt.verify(token, env.jwt.emailSecret) as { id: string };
+  static async verifyEmailToken(token: string, userId?: string): Promise<void> {
+    if (!OTPUtils.isValidOTP(token)) {
+      throw new Error('Invalid OTP format. Must be 6 digits.');
+    }
+    // Find the OTP in database
+    const whereClause: any = {
+      token: token,
+      verified: false,
+    };
 
+    // If userId is provided, also check it belongs to the right user
+    if (userId) {
+      whereClause.userId = userId;
+    }
     // Check if token exists in database and is not expired
     const emailToken = await EmailVerificationToken.findOne({
-      where: { token, verified: false },
+      where: whereClause,
     });
 
     if (!emailToken || emailToken.expiresAt < new Date()) {
       throw new Error('Invalid or expired verification token');
     }
 
-    const user = await User.findByPk(payload.id);
+    const user = await User.findByPk(emailToken.userId);
     if (!user) {
       throw new Error('User not found');
     }
@@ -121,13 +138,15 @@ export class TokenService {
   }
 
   static async createPasswordResetToken(userId: string): Promise<string> {
-    const token = signJwt({ id: userId }, env.jwt.resetSecret, env.jwt.resetExpiresIn);
-
-    // Store token in database for tracking
+    const rateLimit = await OTPUtils.checkRateLimit(userId, 'reset');
+    if (!rateLimit.allowed) {
+      throw new Error(`Too many attempts. Please wait ${rateLimit.waitSeconds} seconds.`);
+    }
+    const token = OTPUtils.generateOTP();
     await PasswordResetToken.create({
       token,
       userId,
-      expiresAt: new Date(Date.now() + 60 * 60 * 1000), // 1 hour
+      expiresAt: OTPUtils.calculateExpiry(60), // 1 hour
       used: false,
     });
 
@@ -142,23 +161,34 @@ export class TokenService {
     return token;
   }
 
-  static async resetPassword(token: string, newPassword: string): Promise<void> {
-    const payload = jwt.verify(token, env.jwt.resetSecret) as { id: string };
-
+  static async resetPassword(token: string, newPassword: string, email?: string): Promise<void> {
+    const whereClause: any = {
+      token: token,
+      used: false,
+    };
+    let user;
+    if (email) {
+      user = await User.findOne({ where: { email } });
+      if (!user) {
+        throw new Error('User not found');
+      }
+      whereClause.userId = user.id;
+    }
     // Check if token exists in database and is not used/expired
     const resetToken = await PasswordResetToken.findOne({
-      where: { token, used: false },
+      where: whereClause,
     });
 
     if (!resetToken || resetToken.expiresAt < new Date()) {
       throw new Error('Invalid or expired reset token');
     }
 
-    const user = await User.findByPk(payload.id);
     if (!user) {
-      throw new Error('User not found');
+      user = await User.findByPk(resetToken.userId);
+      if (!user) {
+        throw new Error('User not found');
+      }
     }
-
     const hashedPassword = await bcrypt.hash(newPassword, 12);
 
     // Update user and mark token as used

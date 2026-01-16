@@ -332,5 +332,40 @@ You now have:
 If you want, I can **create the Auth module next (models + migrations + routes)** exactly in this structure.
 
 
-git add .
-git commit -m "chore: create base src structure with app.ts and server.ts"
+Generate migrations
+npx sequelize-cli migration:generate --name create-users
+
+npx sequelize-cli db:migrate
+npx sequelize-cli db:migrate:status
+npx sequelize-cli db:seed:all
+
+
+
+JEST
+=====
+
+# Install Jest and testing libraries
+npm install --save-dev jest ts-jest @types/jest supertest @types/supertest cross-env
+
+# Install Jest globals
+npm install --save-dev @jest/globals
+
+# Install test database utilities
+npm install --save-dev pg-mem
+
+
+PREVIOUS scripts
+================
+  "scripts": {
+    "prepare": "husky install",
+    "dev": "ts-node-dev --respawn --transpile-only src/server.ts",
+    "build": "tsc",
+    "start": "node dist/server.js",
+    "lint": "eslint --config .eslintrc.cjs \"src/**/*.ts\"",
+    "lint:fix": "eslint --config .eslintrc.cjs \"src/**/*.ts\" --fix",
+    "format": "prettier --write .",
+    "db:migrate": "npx sequelize-cli db:migrate",
+    "db:migrate:undo": "npx sequelize-cli db:migrate:undo",
+    "db:seed": "npx sequelize-cli db:seed:all",
+
+  }

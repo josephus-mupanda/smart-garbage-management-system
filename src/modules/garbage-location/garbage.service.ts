@@ -1,3 +1,5 @@
+import { User } from '../auth/models';
+import { Area } from '../geography/area/area.model';
 import { GarbageLocation } from './garbage-location.model';
 import { GarbageStatusHistory } from './garbage-status-history.model';
 
@@ -7,7 +9,20 @@ export class GarbageService {
   }
 
   static findAll() {
-    return GarbageLocation.findAll({ include: { all: true } });
+    // return GarbageLocation.findAll({ include: { all: true } });
+    return GarbageLocation.findAll({
+      include: [
+        {
+          model: Area,
+        },
+        {
+          model: User,
+          attributes: {
+            exclude: ['password'],
+          },
+        },
+      ],
+    });
   }
 
   static async updateStatus(id: string, newStatus: string, userId: string) {

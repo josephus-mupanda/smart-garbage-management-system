@@ -14,6 +14,7 @@ export interface LoginDTO {
 export interface ResetPasswordDTO {
   token: string;
   newPassword: string;
+  email: string;
 }
 
 export interface JwtUserPayload {

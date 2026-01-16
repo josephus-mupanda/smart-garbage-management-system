@@ -118,7 +118,8 @@
     "/auth/verify-email": {
       "post": {
         "tags": ["Auth"],
-        "summary": "Verify email",
+        "summary": "Verify email with OTP",
+        "description": "Verify email address using 6-digit OTP code and user ID",
         "security": [],
         "requestBody": {
           "required": true,
@@ -127,22 +128,86 @@
               "schema": {
                 "type": "object",
                 "properties": {
-                  "token": { "type": "string", "example": "email-verification-token" }
+                  "token": {
+                    "type": "string",
+                    "example": "123456",
+                    "description": "6-digit OTP code received via email",
+                    "minLength": 6,
+                    "maxLength": 6,
+                    "pattern": "^\\d{6}$"
+                  },
+                  "userId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "example": "550e8400-e29b-41d4-a716-446655440000",
+                    "description": "User ID (provided in the verification email)"
+                  }
                 },
-                "required": ["token"]
+                "required": ["token", "userId"]
               }
             }
           }
         },
         "responses": {
-          "200": { "description": "Email verified successfully" }
+          "200": {
+            "description": "Email verified successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Email verified successfully"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request - invalid OTP, expired, or missing fields",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Invalid or expired verification token"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": ["Auth"],
+        "summary": "Email verification form",
+        "description": "Web form for entering OTP for email verification",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "HTML form for OTP verification"
+          }
         }
       }
     },
     "/auth/forgot-password": {
       "post": {
         "tags": ["Auth"],
-        "summary": "Request password reset",
+        "summary": "Request password reset OTP",
+        "description": "Request a 6-digit OTP to reset password. OTP will be sent to the provided email.",
         "security": [],
         "requestBody": {
           "required": true,
@@ -151,7 +216,12 @@
               "schema": {
                 "type": "object",
                 "properties": {
-                  "email": { "type": "string", "example": "agent1@example.com" }
+                  "email": {
+                    "type": "string",
+                    "format": "email",
+                    "example": "agent1@example.com",
+                    "description": "Email address associated with the account"
+                  }
                 },
                 "required": ["email"]
               }
@@ -159,14 +229,58 @@
           }
         },
         "responses": {
-          "200": { "description": "Password reset email sent" }
+          "200": {
+            "description": "OTP sent successfully (always returns success for security)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "If an account exists with this email, you will receive a password reset OTP"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests - rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Too many attempts. Please wait 900 seconds."
+                    },
+                    "waitSeconds": {
+                      "type": "number",
+                      "example": 900
+                    }
+                  }
+                }
+              }
+            }
+          }
         }
       }
     },
     "/auth/reset-password": {
       "post": {
         "tags": ["Auth"],
-        "summary": "Reset password",
+        "summary": "Reset password with OTP",
+        "description": "Reset password using 6-digit OTP code, email, and new password",
         "security": [],
         "requestBody": {
           "required": true,
@@ -175,16 +289,111 @@
               "schema": {
                 "type": "object",
                 "properties": {
-                  "token": { "type": "string", "example": "password-reset-token" },
-                  "newPassword": { "type": "string", "example": "NewStrongPassword123" }
+                  "token": {
+                    "type": "string",
+                    "example": "654321",
+                    "description": "6-digit OTP code received via email",
+                    "minLength": 6,
+                    "maxLength": 6,
+                    "pattern": "^\\d{6}$"
+                  },
+                  "newPassword": {
+                    "type": "string",
+                    "format": "password",
+                    "example": "NewStrongPassword123",
+                    "description": "New password (minimum 6 characters)",
+                    "minLength": 6
+                  },
+                  "email": {
+                    "type": "string",
+                    "format": "email",
+                    "example": "agent1@example.com",
+                    "description": "Email address associated with the account"
+                  }
                 },
-                "required": ["token", "newPassword"]
+                "required": ["token", "newPassword", "email"]
               }
             }
           }
         },
         "responses": {
-          "200": { "description": "Password reset successful" }
+          "200": {
+            "description": "Password reset successful",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Password reset successful"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request - invalid OTP, expired, or weak password",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Invalid or expired reset token"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": ["Auth"],
+        "summary": "Password reset form",
+        "description": "Web form for resetting password with OTP",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "HTML form for password reset"
+          }
+        }
+      }
+    },
+    "/auth/verify-email-form": {
+      "get": {
+        "tags": ["Auth"],
+        "summary": "Email verification OTP form",
+        "description": "Web form for entering OTP for email verification",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "HTML form for OTP verification"
+          }
+        }
+      }
+    },
+    "/auth/reset-password-form": {
+      "get": {
+        "tags": ["Auth"],
+        "summary": "Password reset OTP form",
+        "description": "Web form for resetting password with OTP",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "HTML form for password reset"
+          }
         }
       }
     },
